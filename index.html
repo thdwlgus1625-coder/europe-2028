@@ -234,4 +234,833 @@
             <input id="checkInput" type="text" placeholder="예: 멀티 어댑터, 상비약" class="flex-1 rounded-xl border border-[#DDD2C7] px-3 py-2 text-sm" />
             <button type="button" onclick="addCheckItem()" class="px-3.5 py-2 rounded-xl theme-primary-bg text-white text-sm font-semibold">추가</button>
           </div>
-          <ul id="checkList" class="space-y-1.
+          <ul id="checkList" class="space-y-1.5 text-sm"></ul>
+        </div>
+
+        <!-- 9칸 컬러 사진 미션 -->
+        <div id="records-mission" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">9칸 컬러 사진 미션</h3>
+            <span id="missionProgress" class="text-xs font-semibold theme-primary-text"></span>
+          </div>
+          <p class="text-xs text-[#7A6F67]">찍은 컬러 칸을 눌러 완료 표시를 해보세요.</p>
+          <div id="photoMissionGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const FAMILY_PASS = '281003';
+    const STORAGE_KEYS = {
+      session: 'eu2028_session_v2',
+      splashSeen: 'eu2028_splash_seen_v2',
+      tabNames: 'eu2028_tab_names_v1',
+      members: 'eu2028_members_v1',
+      greeting: 'eu2028_greeting_v1',
+      promises: 'eu2028_promises_v1',
+      calStart: 'eu2028_cal_start_v2',
+      cities: 'eu2028_cities_v3',
+      sharedExpenses: 'eu2028_exp_shared_v1',
+      personalExpenses: 'eu2028_exp_personal_v1',
+      check: 'eu2028_check_v2',
+      diaryByMember: 'eu2028_diary_by_member_v1',
+      missions: 'eu2028_missions_v2'
+    };
+
+    const CITY_THEMES = [
+      { name: '테라코타', primary: '#C97A63', soft: '#F9ECE7', border: '#E8C7BC' },
+      { name: '알프스블루', primary: '#4F7C8A', soft: '#EBF3F5', border: '#BDD4DC' },
+      { name: '브라운', primary: '#8D6E63', soft: '#F4EFEA', border: '#D7C7BE' },
+      { name: '버건디', primary: '#7A4958', soft: '#F6ECEF', border: '#DEC3CB' },
+      { name: '올리브세이지', primary: '#6E7D5B', soft: '#F1F3EE', border: '#C9D2BD' },
+      { name: '머스타드골드', primary: '#C6963A', soft: '#FAF4E8', border: '#E7D5B0' },
+      { name: '슬레이트블루', primary: '#5B6B8C', soft: '#EDF0F5', border: '#C4CDDF' },
+      { name: '더스티로즈', primary: '#A86472', soft: '#F8EFF1', border: '#DFC0C6' },
+      { name: '포레스트틸', primary: '#5E8077', soft: '#EEF3F2', border: '#C1D2CE' },
+      { name: '어텀브론즈', primary: '#9C6B4E', soft: '#F6EFEA', border: '#DAC3B5' },
+      { name: '라벤더그레이', primary: '#7C7296', soft: '#F2F0F7', border: '#D2CCE1' },
+      { name: '코랄피치', primary: '#D4836A', soft: '#FBF0EC', border: '#EBD0C6' },
+      { name: '피스타치오', primary: '#7A9173', soft: '#F1F5F0', border: '#CBD8C7' },
+      { name: '인디고', primary: '#3F5D7D', soft: '#EBF0F5', border: '#BCCBD9' },
+      { name: '오커샌드', primary: '#B88B4A', soft: '#F9F3E8', border: '#E5D3B3' },
+      { name: '플럼와인', primary: '#6B4C6E', soft: '#F4EEF5', border: '#D6C4D8' },
+      { name: '시그린', primary: '#4D8B82', soft: '#EBF5F3', border: '#BBDAD4' },
+      { name: '에스프레소', primary: '#5C473E', soft: '#F3EFED', border: '#D2C6C0' }
+    ];
+
+    const DEFAULT_MEMBERS = [
+      { id: 'm_jihyeon', name: '지현', pin: '' },
+      { id: 'm_hyeja', name: '혜자', pin: '' },
+      { id: 'm_hyesook', name: '혜숙', pin: '' },
+      { id: 'm_hyekyung', name: '혜경', pin: '' }
+    ];
+
+    const DEFAULT_GREETING = '이동 동선과 숙소, 예산과 사진을 한곳에 모으는 가족 공유 가이드북입니다.\n가이드북 탭에서 도시별 일정과 쇼핑리스트를 정리하고, 기록장에서 가계부와 일기를 함께 남겨보세요.\n건강하고 행복하게 모든 순간을 즐겨주세요.';
+    const DEFAULT_PROMISES = [
+      '무리하지 않고 하루에 꼭 1번 이상 카페에서 쉬어가기',
+      '서로 다른 취향 존중하고, 사진 예쁘게 많이 남겨주기',
+      '피곤하거나 컨디션이 안 좋으면 바로 이야기하기'
+    ];
+
+    const DEFAULT_CITIES = [
+      {
+        id: 'city_munich', name: '뮌헨', subtitle: 'MUNICH', themeIdx: 0,
+        diff: '한국보다 -7시간', temp: '6~14°C', currency: 'EUR',
+        note: '구시가지 산책 · 마켓 간식',
+        bookings: ['항공 도착 터미널/공항 호텔 확인'],
+        shopping: [{ id: 1, text: '슈퍼마켓 린도르 초콜릿', done: false }],
+        days: [
+          { label: 'DAY1', pins: ['공항', '호텔 체크인', '마리엔플라츠'], rows: [{ time: '14:00', place: '마리엔플라츠', memo: '첫 산책' }] },
+          { label: 'DAY2', pins: ['프라우엔교회', '빅투알리엔', '레지덴츠'], rows: [{ time: '10:00', place: '빅투알리엔마르크트', memo: '점심 간식' }] }
+        ]
+      },
+      {
+        id: 'city_innsbruck', name: '인스부르크', subtitle: 'INNSBRUCK', themeIdx: 1,
+        diff: '한국보다 -7시간', temp: '5~13°C', currency: 'EUR',
+        note: '알프스 전망 · 올드타운 산책',
+        bookings: ['뮌헨 → 인스부르크 기차 티켓 확인'],
+        shopping: [],
+        days: [
+          { label: 'DAY1', pins: ['역 도착', '숙소', '올드타운'], rows: [{ time: '10:30', place: '올드타운 산책', memo: '기차 하차 후 도보' }] },
+          { label: 'DAY2', pins: ['케이블카', '노르트케테'], rows: [{ time: '09:30', place: '노르트케테 전망대', memo: '겉옷 겹쳐 입기' }] }
+        ]
+      },
+      {
+        id: 'city_mestre', name: '메스트레', subtitle: 'MESTRE', themeIdx: 2,
+        diff: '한국보다 -7시간', temp: '12~19°C', currency: 'EUR',
+        note: '숙소 거점 · 당일치기 동선',
+        bookings: [],
+        shopping: [],
+        days: [{ label: 'DAY1', pins: ['숙소 체크인'], rows: [] }]
+      },
+      {
+        id: 'city_trieste', name: '트리에스테', subtitle: 'TRIESTE', themeIdx: 3,
+        diff: '한국보다 -7시간', temp: '13~20°C', currency: 'EUR',
+        note: '항구 카페 · 노을 산책',
+        bookings: [],
+        shopping: [],
+        days: [{ label: 'DAY1', pins: ['항구 광장'], rows: [] }]
+      }
+    ];
+
+    const PHOTO_MISSIONS = [
+      '붉은 벽돌', '노란 가을잎', '하늘빛 창문',
+      '따뜻한 컵', '돌길 골목', '황금빛 노을',
+      '초록 정원', '빈티지 간판', '함께 찍은 그림자'
+    ];
+
+    let selectedMemberId = null;
+    let currentMember = null;
+    let activeTab = 'prologue';
+    let prologueSub = 'greeting';
+    let recordsSub = 'ledger';
+    let ledgerScope = 'shared';
+    let activeCityIdx = 0;
+    let activeDayIdx = 0;
+    let calYear = 2028;
+    let calMonth = 9;
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function getTabNames() {
+      return loadJson(STORAGE_KEYS.tabNames, { prologue: '프롤로그', guidebook: '가이드북', records: '기록장' });
+    }
+    function renderMainTabLabels() {
+      const n = getTabNames();
+      document.getElementById('nav-prologue').textContent = n.prologue;
+      document.getElementById('nav-guidebook').textContent = n.guidebook;
+      document.getElementById('nav-records').textContent = n.records;
+    }
+    function editMainTabNames() {
+      const cur = getTabNames();
+      const p = prompt('첫 번째 큰 탭 이름:', cur.prologue);
+      if (p === null) return;
+      const g = prompt('두 번째 큰 탭 이름:', cur.guidebook);
+      if (g === null) return;
+      const r = prompt('세 번째 큰 탭 이름:', cur.records);
+      if (r === null) return;
+      saveJson(STORAGE_KEYS.tabNames, {
+        prologue: p.trim() || cur.prologue,
+        guidebook: g.trim() || cur.guidebook,
+        records: r.trim() || cur.records
+      });
+      renderMainTabLabels();
+    }
+
+    // 멤버/로그인
+    function getMembers() {
+      const list = loadJson(STORAGE_KEYS.members, null);
+      if (!Array.isArray(list) || !list.length) {
+        saveJson(STORAGE_KEYS.members, DEFAULT_MEMBERS);
+        return structuredClone(DEFAULT_MEMBERS);
+      }
+      return list;
+    }
+    function verifyFamilyPass() {
+      const val = document.getElementById('familyPassInput').value.trim();
+      const err = document.getElementById('authStep1Err');
+      if (val !== FAMILY_PASS) {
+        err.textContent = '공용 비밀번호가 맞지 않습니다.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      document.getElementById('authStep1').classList.add('hidden');
+      document.getElementById('authStep2').classList.remove('hidden');
+      renderMemberGrid();
+    }
+    function backToStep1() {
+      selectedMemberId = null;
+      document.getElementById('authStep2').classList.add('hidden');
+      document.getElementById('memberPinBox').classList.add('hidden');
+      document.getElementById('authStep1').classList.remove('hidden');
+    }
+    function renderMemberGrid() {
+      const members = getMembers();
+      const grid = document.getElementById('memberGrid');
+      grid.innerHTML = members.map((m) => {
+        const selected = m.id === selectedMemberId;
+        const badge = m.pin ? 'PIN 설정됨' : '최초 PIN 설정';
+        return `<button type="button" onclick="selectMember('${m.id}')" class="rounded-2xl border p-3 text-left transition ${selected ? 'bg-[#F9ECE7] border-[#C97A63]' : 'bg-[#FAF6F0] border-[#E5DBD0]'}">
+          <div class="text-sm font-bold">${m.name}</div>
+          <div class="text-[11px] text-[#7A6F67]">${badge}</div>
+        </button>`;
+      }).join('');
+    }
+    function selectMember(id) {
+      selectedMemberId = id;
+      const m = getMembers().find((x) => x.id === id);
+      if (!m) return;
+      renderMemberGrid();
+      document.getElementById('memberPinBox').classList.remove('hidden');
+      document.getElementById('selectedMemberTitle').textContent = `${m.name}님`;
+      document.getElementById('memberPinInput').value = '';
+      document.getElementById('authStep2Err').classList.add('hidden');
+      if (!m.pin) {
+        document.getElementById('pinModeHint').textContent = '처음 입장하시네요! 앞으로 사용할 본인만의 개인 PIN을 설정해 주세요.';
+        document.getElementById('memberPinBtn').textContent = 'PIN 설정하고 입장';
+      } else {
+        document.getElementById('pinModeHint').textContent = '설정한 개인 PIN을 입력해 주세요.';
+        document.getElementById('memberPinBtn').textContent = '입장하기';
+      }
+      document.getElementById('memberPinInput').focus();
+    }
+    function addMember() {
+      const name = prompt('추가할 인원 이름:');
+      if (!name || !name.trim()) return;
+      const members = getMembers();
+      const nm = { id: `m_${Date.now()}`, name: name.trim(), pin: '' };
+      members.push(nm);
+      saveJson(STORAGE_KEYS.members, members);
+      renderMemberGrid();
+      selectMember(nm.id);
+    }
+    function renameSelectedMember() {
+      if (!selectedMemberId) return;
+      const members = getMembers();
+      const m = members.find((x) => x.id === selectedMemberId);
+      if (!m) return;
+      const next = prompt('변경할 이름:', m.name);
+      if (!next || !next.trim()) return;
+      m.name = next.trim();
+      saveJson(STORAGE_KEYS.members, members);
+      renderMemberGrid();
+      selectMember(m.id);
+    }
+    function deleteSelectedMember() {
+      if (!selectedMemberId) return;
+      const members = getMembers();
+      if (members.length <= 1) { alert('최소 1명은 남아 있어야 합니다.'); return; }
+      const m = members.find((x) => x.id === selectedMemberId);
+      if (!m || !confirm(`'${m.name}' 멤버를 삭제할까요?`)) return;
+      saveJson(STORAGE_KEYS.members, members.filter((x) => x.id !== selectedMemberId));
+      selectedMemberId = null;
+      document.getElementById('memberPinBox').classList.add('hidden');
+      renderMemberGrid();
+    }
+    function submitMemberPin() {
+      if (!selectedMemberId) return;
+      const input = document.getElementById('memberPinInput').value.trim();
+      const err = document.getElementById('authStep2Err');
+      if (!input) {
+        err.textContent = '개인 PIN을 입력해 주세요.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const members = getMembers();
+      const m = members.find((x) => x.id === selectedMemberId);
+      if (!m) return;
+      if (!m.pin) {
+        m.pin = input;
+        saveJson(STORAGE_KEYS.members, members);
+      } else if (m.pin !== input) {
+        err.textContent = '개인 PIN이 일치하지 않습니다.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      currentMember = { id: m.id, name: m.name };
+      saveJson(STORAGE_KEYS.session, currentMember);
+      enterApp(currentMember);
+    }
+
+    function enterApp(member) {
+      currentMember = member;
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('currentUserBadge').textContent = `${member.name}`;
+      renderMainTabLabels();
+
+      const calStart = loadJson(STORAGE_KEYS.calStart, { year: 2028, month: 9, day: 3 });
+      calYear = calStart.year;
+      calMonth = calStart.month;
+      document.getElementById('startYearInput').value = calStart.year;
+      document.getElementById('startMonthSelect').value = String(calStart.month);
+      document.getElementById('startDayInput').value = String(calStart.day || 3);
+
+      if (!localStorage.getItem(STORAGE_KEYS.splashSeen)) openSplash();
+      renderGreeting();
+      renderPromises();
+      renderCalendar();
+      renderCityTabs();
+      renderCityDetail();
+      renderRecords();
+      switchTab('prologue');
+      switchPrologueSub('greeting');
+      switchRecordsSub('ledger');
+    }
+    function logoutApp() {
+      localStorage.removeItem(STORAGE_KEYS.session);
+      currentMember = null;
+      selectedMemberId = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      backToStep1();
+    }
+    function openSplash() {
+      const el = document.getElementById('splashScreen');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function dismissSplash() {
+      localStorage.setItem(STORAGE_KEYS.splashSeen, '1');
+      const el = document.getElementById('splashScreen');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['prologue', 'guidebook', 'records'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).className = t === tab
+          ? 'py-2.5 rounded-2xl text-sm font-semibold theme-primary-bg text-white'
+          : 'py-2.5 rounded-2xl text-sm font-semibold bg-white border border-[#E5DBD0]';
+      });
+    }
+    function switchPrologueSub(sub) {
+      prologueSub = sub;
+      ['greeting', 'promise', 'calendar'].forEach((s) => {
+        document.getElementById(`prologue-${s}`).classList.toggle('hidden', s !== sub);
+        document.getElementById(`sub-prologue-${s}`).className = s === sub
+          ? 'py-2 rounded-xl text-xs font-semibold theme-primary-bg text-white'
+          : 'py-2 rounded-xl text-xs font-semibold text-[#5C534C]';
+      });
+    }
+    function switchRecordsSub(sub) {
+      recordsSub = sub;
+      ['ledger', 'diary', 'check', 'mission'].forEach((s) => {
+        document.getElementById(`records-${s}`).classList.toggle('hidden', s !== sub);
+        document.getElementById(`sub-records-${s}`).className = s === sub
+          ? 'py-2 rounded-xl text-xs font-semibold theme-primary-bg text-white'
+          : 'py-2 rounded-xl text-xs font-semibold text-[#5C534C]';
+      });
+      if (sub === 'ledger') renderLedger();
+      if (sub === 'diary') renderDiary();
+    }
+
+    // 프롤로그 - 인사말 / 약속 / 달력
+    function renderGreeting() {
+      document.getElementById('greetingBody').textContent = loadJson(STORAGE_KEYS.greeting, DEFAULT_GREETING);
+    }
+    function editGreetingText() {
+      const cur = loadJson(STORAGE_KEYS.greeting, DEFAULT_GREETING);
+      const next = prompt('인사말 내용 수정:', cur);
+      if (next === null) return;
+      saveJson(STORAGE_KEYS.greeting, next.trim() || cur);
+      renderGreeting();
+    }
+    function renderPromises() {
+      const list = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES);
+      document.getElementById('promiseList').innerHTML = list.map((p, i) => `
+        <li class="flex items-center justify-between gap-2 rounded-2xl bg-[#FAF6F0] px-3.5 py-2.5">
+          <span><b>${i + 1}.</b> ${p}</span>
+          <button type="button" onclick="deletePromise(${i})" class="text-xs text-red-500 shrink-0">삭제</button>
+        </li>
+      `).join('');
+    }
+    function addPromise() {
+      const text = prompt('추가할 약속:');
+      if (!text || !text.trim()) return;
+      const list = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES);
+      list.push(text.trim());
+      saveJson(STORAGE_KEYS.promises, list);
+      renderPromises();
+    }
+    function deletePromise(i) {
+      const list = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES);
+      list.splice(i, 1);
+      saveJson(STORAGE_KEYS.promises, list);
+      renderPromises();
+    }
+    function shiftCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+    function applyCalendarStart() {
+      const y = Number(document.getElementById('startYearInput').value);
+      const m = Number(document.getElementById('startMonthSelect').value);
+      const d = Number(document.getElementById('startDayInput').value);
+      if (!Number.isFinite(y) || y < 2020 || y > 2040) return;
+      const safeDay = Math.min(31, Math.max(1, Number.isFinite(d) ? d : 1));
+      calYear = y; calMonth = m;
+      saveJson(STORAGE_KEYS.calStart, { year: y, month: m, day: safeDay });
+      renderCalendar();
+    }
+    function renderCalendar() {
+      const calStart = loadJson(STORAGE_KEYS.calStart, { year: 2028, month: 9, day: 3 });
+      document.getElementById('calStartLabel').textContent = `출발 기준: ${calStart.year}년 ${calStart.month + 1}월 ${calStart.day}일`;
+      document.getElementById('calTitle').textContent = `${calYear}년 ${calMonth + 1}월`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < firstDay; i++) grid.innerHTML += '<div class="py-2"></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isStart = calYear === calStart.year && calMonth === calStart.month && d === calStart.day;
+        grid.innerHTML += `<div class="py-2 rounded-xl ${isStart ? 'theme-primary-bg text-white font-bold' : 'bg-[#FAF6F0] text-[#3A332E]'}">${d}</div>`;
+      }
+    }
+
+    // 가이드북 (도시)
+    function getCities() {
+      const saved = loadJson(STORAGE_KEYS.cities, null);
+      if (!Array.isArray(saved) || !saved.length) {
+        saveJson(STORAGE_KEYS.cities, DEFAULT_CITIES);
+        return structuredClone(DEFAULT_CITIES);
+      }
+      return saved.map((c, i) => ({
+        ...c,
+        id: c.id || `city_${i}_${c.name}`,
+        themeIdx: typeof c.themeIdx === 'number' ? c.themeIdx % CITY_THEMES.length : i % CITY_THEMES.length,
+        bookings: Array.isArray(c.bookings) ? c.bookings : [],
+        shopping: Array.isArray(c.shopping) ? c.shopping : [],
+        days: Array.isArray(c.days) && c.days.length ? c.days : [{ label: 'DAY1', pins: [], rows: [] }]
+      }));
+    }
+    function applyCityTheme(themeIdx) {
+      const t = CITY_THEMES[themeIdx % CITY_THEMES.length] || CITY_THEMES[0];
+      document.documentElement.style.setProperty('--primary', t.primary);
+      document.documentElement.style.setProperty('--soft', t.soft);
+      document.documentElement.style.setProperty('--border', t.border);
+    }
+    function renderCityTabs() {
+      const cities = getCities();
+      if (activeCityIdx >= cities.length) activeCityIdx = 0;
+      const bar = document.getElementById('cityTabsBar');
+      bar.innerHTML = '';
+      cities.forEach((c, idx) => {
+        const t = CITY_THEMES[c.themeIdx % CITY_THEMES.length];
+        const active = idx === activeCityIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = c.name;
+        btn.className = 'shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition';
+        btn.style.backgroundColor = active ? t.primary : t.soft;
+        btn.style.color = active ? '#FFFFFF' : '#2E2926';
+        btn.style.borderColor = t.border;
+        btn.onclick = () => {
+          activeCityIdx = idx;
+          activeDayIdx = 0;
+          renderCityTabs();
+          renderCityDetail();
+        };
+        bar.appendChild(btn);
+      });
+      applyCityTheme(cities[activeCityIdx].themeIdx);
+    }
+    function addCityTab() {
+      const name = prompt('추가할 도시 이름:');
+      if (!name || !name.trim()) return;
+      const cities = getCities();
+      const used = new Set(cities.map((c) => c.themeIdx));
+      let nextThemeIdx = CITY_THEMES.findIndex((_, i) => !used.has(i));
+      if (nextThemeIdx === -1) nextThemeIdx = cities.length % CITY_THEMES.length;
+      const trimmed = name.trim();
+      cities.push({
+        id: `city_${Date.now()}`, name: trimmed, subtitle: trimmed.toUpperCase(), themeIdx: nextThemeIdx,
+        diff: '시차 입력', temp: '기온 입력', currency: 'EUR', note: '도시 메모를 입력하세요.',
+        bookings: [], shopping: [],
+        days: [{ label: 'DAY1', pins: ['도착', '숙소'], rows: [] }]
+      });
+      saveJson(STORAGE_KEYS.cities, cities);
+      activeCityIdx = cities.length - 1;
+      activeDayIdx = 0;
+      renderCityTabs();
+      renderCityDetail();
+    }
+    function cycleCurrentCityTheme() {
+      const cities = getCities();
+      cities[activeCityIdx].themeIdx = (cities[activeCityIdx].themeIdx + 1) % CITY_THEMES.length;
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityTabs();
+      renderCityDetail();
+    }
+    function deleteCurrentCity() {
+      const cities = getCities();
+      if (cities.length <= 1) { alert('최소 1개 도시는 남겨두어야 합니다.'); return; }
+      if (!confirm(`'${cities[activeCityIdx].name}' 도시를 삭제할까요?`)) return;
+      cities.splice(activeCityIdx, 1);
+      activeCityIdx = Math.max(0, activeCityIdx - 1);
+      activeDayIdx = 0;
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityTabs();
+      renderCityDetail();
+    }
+    function renderCityDetail() {
+      const cities = getCities();
+      const city = cities[activeCityIdx];
+      const theme = CITY_THEMES[city.themeIdx % CITY_THEMES.length];
+      if (activeDayIdx >= city.days.length) activeDayIdx = 0;
+      const day = city.days[activeDayIdx];
+
+      document.getElementById('cityDetailCard').innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold theme-primary-text">${city.subtitle} · 테마: ${theme.name}</p>
+            <h2 class="text-2xl font-bold">${city.name}</h2>
+          </div>
+          <div class="text-right text-xs text-[#5C534C]">
+            <div>시차: <b>${city.diff}</b></div>
+            <div>기온: <b>${city.temp}</b> · 통화: <b>${city.currency}</b></div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            ${city.days.map((d, i) => `
+              <button type="button" onclick="selectDay(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${i === activeDayIdx ? 'theme-primary-bg text-white' : 'bg-[#F5EFE8]'}">${d.label}</button>
+            `).join('')}
+            <button type="button" onclick="addDay()" class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs border border-dashed border-[#C7B9AC]">+ DAY</button>
+          </div>
+
+          <div class="rounded-2xl theme-soft-bg p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold theme-primary-text">간단 동선 핀 (${day.label})</span>
+              <button type="button" onclick="addPin()" class="text-xs font-semibold theme-primary-text">+ 핀 추가</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${day.pins.length ? day.pins.map((p, i) => `
+                <span onclick="removePin(${i})" title="클릭 시 삭제" class="cursor-pointer text-xs px-2.5 py-1 rounded-full bg-white border theme-border font-medium">${p} ×</span>
+                ${i < day.pins.length - 1 ? '<span class="text-xs text-[#9C8E82]">→</span>' : ''}
+              `).join('') : '<span class="text-xs text-[#7A6F67]">핀을 추가해 동선을 한눈에 보세요.</span>'}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#4D453F]">상세 일정 타임테이블 (${day.label})</span>
+              <button type="button" onclick="addRow()" class="text-xs font-semibold theme-primary-text">+ 일정 추가</button>
+            </div>
+            <div class="space-y-1.5">
+              ${day.rows.length ? day.rows.map((r, i) => `
+                <div class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2 text-sm border border-[#EFE7DE]">
+                  <div><b class="mr-2 theme-primary-text">${r.time}</b>${r.place} <span class="text-xs text-[#7A6F67]">${r.memo || ''}</span></div>
+                  <div class="flex items-center gap-2 shrink-0 text-xs">
+                    <button type="button" onclick="editRow(${i})" class="text-[#5C534C] underline">수정</button>
+                    <button type="button" onclick="removeRow(${i})" class="text-red-500">삭제</button>
+                  </div>
+                </div>
+              `).join('') : '<p class="text-xs text-[#8A7C72]">등록된 상세 일정이 없습니다.</p>'}
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-[#F0E8DF] space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-[#4D453F]">도시 메모 & 예약 정보 (숙소 · 투어 · 교통)</h3>
+            <div class="flex gap-2">
+              <button type="button" onclick="editCityNote()" class="text-xs underline text-[#5C534C]">메모수정</button>
+              <button type="button" onclick="addBooking()" class="text-xs font-semibold theme-primary-text">+ 예약추가</button>
+            </div>
+          </div>
+          <p class="rounded-xl bg-[#FAF6F0] px-3 py-2 text-sm">${city.note}</p>
+          <ul class="space-y-1 text-xs">
+            ${city.bookings.length ? city.bookings.map((b, i) => `
+              <li class="flex items-center justify-between rounded-xl border border-[#EFE7DE] px-3 py-2">
+                <span>• ${b}</span>
+                <button type="button" onclick="removeBooking(${i})" class="text-red-500">삭제</button>
+              </li>
+            `).join('') : '<li class="text-[#8A7C72]">등록된 예약 정보가 없습니다.</li>'}
+          </ul>
+        </div>
+
+        <div class="pt-4 border-t border-[#F0E8DF] space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-[#4D453F]">${city.name} 추천 쇼핑리스트</h3>
+            <button type="button" onclick="addCityShopItem()" class="text-xs font-semibold theme-primary-text">+ 항목 추가</button>
+          </div>
+          <ul class="space-y-1.5 text-sm">
+            ${city.shopping.length ? city.shopping.map((s) => `
+              <li class="flex items-center justify-between rounded-xl bg-[#FAF6F0] px-3 py-2">
+                <span onclick="toggleCityShopItem(${s.id})" class="cursor-pointer flex-1 ${s.done ? 'line-through text-[#9B8F85]' : ''}">${s.done ? '☑' : '☐'} ${s.text}</span>
+                <button type="button" onclick="deleteCityShopItem(${s.id})" class="text-xs text-red-500">삭제</button>
+              </li>
+            `).join('') : '<li class="text-xs text-[#8A7C72]">아직 등록된 추천 쇼핑 항목이 없습니다.</li>'}
+          </ul>
+        </div>
+      `;
+    }
+
+    function selectDay(i) { activeDayIdx = i; renderCityDetail(); }
+    function addDay() {
+      const cities = getCities();
+      const days = cities[activeCityIdx].days;
+      days.push({ label: `DAY${days.length + 1}`, pins: [], rows: [] });
+      saveJson(STORAGE_KEYS.cities, cities);
+      activeDayIdx = days.length - 1;
+      renderCityDetail();
+    }
+    function addPin() {
+      const pin = prompt('추가할 동선 핀:');
+      if (!pin || !pin.trim()) return;
+      const cities = getCities();
+      cities[activeCityIdx].days[activeDayIdx].pins.push(pin.trim());
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function removePin(i) {
+      const cities = getCities();
+      cities[activeCityIdx].days[activeDayIdx].pins.splice(i, 1);
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function addRow() {
+      const time = prompt('시간 (예: 15:00):', '15:00');
+      if (time === null) return;
+      const place = prompt('장소/활동:');
+      if (!place || !place.trim()) return;
+      const memo = prompt('메모 (선택):', '') || '';
+      const cities = getCities();
+      cities[activeCityIdx].days[activeDayIdx].rows.push({ time: time.trim(), place: place.trim(), memo: memo.trim() });
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function editRow(i) {
+      const cities = getCities();
+      const row = cities[activeCityIdx].days[activeDayIdx].rows[i];
+      if (!row) return;
+      const time = prompt('시간 수정:', row.time);
+      if (time === null) return;
+      const place = prompt('장소/활동 수정:', row.place);
+      if (place === null) return;
+      const memo = prompt('메모 수정:', row.memo || '');
+      if (memo === null) return;
+      row.time = time.trim() || row.time;
+      row.place = place.trim() || row.place;
+      row.memo = memo.trim();
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function removeRow(i) {
+      const cities = getCities();
+      cities[activeCityIdx].days[activeDayIdx].rows.splice(i, 1);
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function editCityNote() {
+      const cities = getCities();
+      const next = prompt('도시 메모 수정:', cities[activeCityIdx].note);
+      if (next === null) return;
+      cities[activeCityIdx].note = next.trim() || cities[activeCityIdx].note;
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function addBooking() {
+      const text = prompt('예약 정보 (예: 호텔 체크인 15시, 투어 집결지):');
+      if (!text || !text.trim()) return;
+      const cities = getCities();
+      cities[activeCityIdx].bookings.push(text.trim());
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function removeBooking(i) {
+      const cities = getCities();
+      cities[activeCityIdx].bookings.splice(i, 1);
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function addCityShopItem() {
+      const text = prompt('추가할 쇼핑 항목:');
+      if (!text || !text.trim()) return;
+      const cities = getCities();
+      cities[activeCityIdx].shopping.push({ id: Date.now(), text: text.trim(), done: false });
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function toggleCityShopItem(id) {
+      const cities = getCities();
+      cities[activeCityIdx].shopping = cities[activeCityIdx].shopping.map((x) => x.id === id ? { ...x, done: !x.done } : x);
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+    function deleteCityShopItem(id) {
+      const cities = getCities();
+      cities[activeCityIdx].shopping = cities[activeCityIdx].shopping.filter((x) => x.id !== id);
+      saveJson(STORAGE_KEYS.cities, cities);
+      renderCityDetail();
+    }
+
+    // 기록장 - 가계부 (공용 / 개인)
+    function switchLedgerScope(scope) {
+      ledgerScope = scope;
+      renderLedger();
+    }
+    function addExpense() {
+      const title = document.getElementById('expTitle').value.trim();
+      const amount = Number(document.getElementById('expAmount').value);
+      if (!title || !Number.isFinite(amount) || amount <= 0) return;
+      if (ledgerScope === 'shared') {
+        const list = loadJson(STORAGE_KEYS.sharedExpenses, []);
+        list.unshift({ id: Date.now(), by: currentMember?.name || '가족', title, amount });
+        saveJson(STORAGE_KEYS.sharedExpenses, list);
+      } else {
+        const map = loadJson(STORAGE_KEYS.personalExpenses, {});
+        const key = currentMember?.id || 'default';
+        map[key] = [{ id: Date.now(), title, amount }, ...(map[key] || [])];
+        saveJson(STORAGE_KEYS.personalExpenses, map);
+      }
+      document.getElementById('expTitle').value = '';
+      document.getElementById('expAmount').value = '';
+      renderLedger();
+    }
+    function deleteExpense(id) {
+      if (ledgerScope === 'shared') {
+        const list = loadJson(STORAGE_KEYS.sharedExpenses, []).filter((x) => x.id !== id);
+        saveJson(STORAGE_KEYS.sharedExpenses, list);
+      } else {
+        const map = loadJson(STORAGE_KEYS.personalExpenses, {});
+        const key = currentMember?.id || 'default';
+        map[key] = (map[key] || []).filter((x) => x.id !== id);
+        saveJson(STORAGE_KEYS.personalExpenses, map);
+      }
+      renderLedger();
+    }
+    function renderLedger() {
+      const isShared = ledgerScope === 'shared';
+      document.getElementById('ledger-scope-shared').className = isShared
+        ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
+      document.getElementById('ledger-scope-personal').className = !isShared
+        ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
+
+      const owner = currentMember?.name || '나';
+      document.getElementById('ledgerScopeHint').textContent = isShared
+        ? '가족 모두가 함께 보고 기록하는 공용 가계부입니다.'
+        : `${owner}님 PIN으로 로그인했을 때만 보이는 개인 가계부입니다.`;
+
+      const list = isShared
+        ? loadJson(STORAGE_KEYS.sharedExpenses, [])
+        : ((loadJson(STORAGE_KEYS.personalExpenses, {})[currentMember?.id || 'default']) || []);
+
+      const total = list.reduce((s, x) => s + x.amount, 0);
+      document.getElementById('expSummary').textContent = `${isShared ? '공용' : `${owner}님 개인`} 합계: ${total.toLocaleString()}원 (${list.length}건)`;
+      document.getElementById('expenseList').innerHTML = list.length ? list.map((x) => `
+        <li class="flex items-center justify-between rounded-xl bg-[#FAF6F0] px-3 py-2">
+          <span>${isShared && x.by ? `<b class="mr-1.5 text-xs theme-primary-text">${x.by}</b>` : ''}${x.title} — ${x.amount.toLocaleString()}원</span>
+          <button type="button" onclick="deleteExpense(${x.id})" class="text-xs text-red-500">삭제</button>
+        </li>
+      `).join('') : '<li class="text-xs text-[#8A7C72] py-2">아직 기록된 내역이 없습니다.</li>';
+    }
+
+    // 기록장 - 일기 / 체크리스트 / 사진 미션
+    function renderDiary() {
+      const owner = currentMember?.name || '나';
+      document.getElementById('diaryOwnerLabel').textContent = `${owner}님 기록`;
+      const map = loadJson(STORAGE_KEYS.diaryByMember, {});
+      const data = map[currentMember?.id || 'default'];
+      document.getElementById('diaryArea').value = data?.text || '';
+      document.getElementById('diaryStatus').textContent = data?.updatedAt ? `마지막 저장: ${data.updatedAt}` : '';
+    }
+    function saveDiary() {
+      const map = loadJson(STORAGE_KEYS.diaryByMember, {});
+      const updatedAt = new Date().toLocaleString('ko-KR');
+      map[currentMember?.id || 'default'] = { text: document.getElementById('diaryArea').value, updatedAt };
+      saveJson(STORAGE_KEYS.diaryByMember, map);
+      document.getElementById('diaryStatus').textContent = `저장됨: ${updatedAt}`;
+    }
+    function addCheckItem() {
+      const input = document.getElementById('checkInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const list = loadJson(STORAGE_KEYS.check, []);
+      list.push({ id: Date.now(), text, done: false });
+      saveJson(STORAGE_KEYS.check, list);
+      input.value = '';
+      renderCheckList();
+    }
+    function toggleCheckItem(id) {
+      const list = loadJson(STORAGE_KEYS.check, []).map((x) => x.id === id ? { ...x, done: !x.done } : x);
+      saveJson(STORAGE_KEYS.check, list);
+      renderCheckList();
+    }
+    function renderCheckList() {
+      const list = loadJson(STORAGE_KEYS.check, []);
+      document.getElementById('checkList').innerHTML = list.map((x) => `
+        <li onclick="toggleCheckItem(${x.id})" class="cursor-pointer rounded-xl bg-[#FAF6F0] px-3 py-2 ${x.done ? 'line-through text-[#9B8F85]' : ''}">${x.done ? '☑' : '☐'} ${x.text}</li>
+      `).join('');
+    }
+    function renderMissions() {
+      const doneSet = new Set(loadJson(STORAGE_KEYS.missions, []));
+      document.getElementById('missionProgress').textContent = `${doneSet.size} / ${PHOTO_MISSIONS.length} 완료`;
+      document.getElementById('photoMissionGrid').innerHTML = PHOTO_MISSIONS.map((label, i) => {
+        const active = doneSet.has(i);
+        return `<button type="button" onclick="toggleMission(${i})" class="rounded-2xl p-3 text-xs font-semibold border ${active ? 'theme-primary-bg text-white border-transparent' : 'bg-[#FAF6F0] border-[#E5DBD0]'}">${active ? '✓ ' : ''}${label}</button>`;
+      }).join('');
+    }
+    function toggleMission(i) {
+      const set = new Set(loadJson(STORAGE_KEYS.missions, []));
+      if (set.has(i)) set.delete(i); else set.add(i);
+      saveJson(STORAGE_KEYS.missions, [...set]);
+      renderMissions();
+    }
+    function renderRecords() {
+      renderLedger();
+      renderDiary();
+      renderCheckList();
+      renderMissions();
+    }
+
+    (function init() {
+      const session = loadJson(STORAGE_KEYS.session, null);
+      if (session && session.id && session.name) {
+        enterApp(session);
+      }
+    })();
+  </script>
+</body>
+</html>
