@@ -417,6 +417,7 @@
   <script>
     const FAMILY_PASS = '281003';
     const AI_KEY_STORAGE = 'eu2028_gemini_api_key';
+    const AI_MODEL_CACHE_STORAGE = 'eu2028_gemini_model_cache';
     const STORAGE_KEYS = {
       session: 'eu2028_session_v3',
       splashSeen: 'eu2028_splash_seen_v3',
@@ -435,7 +436,7 @@
       missions: 'eu2028_missions_v4'
     };
 
-    // --- Gemini AI 헬퍼 (기기 localStorage 키 전용) ---
+    // --- Gemini AI 헬퍼 (기기 localStorage 키 전용 + 404 시 모델 자동 탐색) ---
     function getAiKey() {
       return (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
     }
@@ -449,11 +450,23 @@
       const clean = input.trim();
       if (!clean) {
         localStorage.removeItem(AI_KEY_STORAGE);
+        localStorage.removeItem(AI_MODEL_CACHE_STORAGE);
         alert('저장된 API 키를 삭제했습니다.');
       } else {
         localStorage.setItem(AI_KEY_STORAGE, clean);
+        localStorage.removeItem(AI_MODEL_CACHE_STORAGE);
         alert('API 키가 이 기기에 안전하게 저장되었습니다!');
       }
+    }
+    async function listSupportedModels(key) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      const models = Array.isArray(data?.models) ? data.models : [];
+      return models
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map((m) => String(m.name || '').replace(/^models\//, ''))
+        .filter((name) => name.includes('gemini') && !name.includes('embedding'));
     }
     async function callGemini(parts) {
       const key = getAiKey();
@@ -461,18 +474,58 @@
         openAiSettings();
         throw new Error('API 키를 먼저 입력해 주세요.');
       }
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts }] })
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`AI 응답 오류 (${res.status}): ${errText.slice(0, 120)}`);
+
+      const cachedModel = (localStorage.getItem(AI_MODEL_CACHE_STORAGE) || '').trim();
+      const fallbackCandidates = [
+        cachedModel,
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-flash-latest',
+        'gemini-flash-lite-latest'
+      ].filter((v, i, arr) => v && arr.indexOf(v) === i);
+
+      let lastErrText = '';
+      let saw404 = false;
+
+      for (const modelName of fallbackCandidates) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        if (res.ok) {
+          localStorage.setItem(AI_MODEL_CACHE_STORAGE, modelName);
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text || '응답 내용이 비어 있습니다.';
+        }
+        lastErrText = await res.text();
+        if (res.status === 404) {
+          saw404 = true;
+          continue;
+        }
+        throw new Error(`AI 응답 오류 (${res.status}): ${lastErrText.slice(0, 140)}`);
       }
-      const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '응답 내용이 비어 있습니다.';
+
+      if (saw404) {
+        const discovered = await listSupportedModels(key);
+        for (const modelName of discovered.slice(0, 4)) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }] })
+          });
+          if (res.ok) {
+            localStorage.setItem(AI_MODEL_CACHE_STORAGE, modelName);
+            const data = await res.json();
+            return data?.candidates?.[0]?.content?.parts?.[0]?.text || '응답 내용이 비어 있습니다.';
+          }
+          lastErrText = await res.text();
+        }
+      }
+
+      throw new Error(`AI 응답 오류 (404): ${lastErrText.slice(0, 140)}`);
     }
     async function handleReceiptScan(e) {
       const file = e.target.files?.[0];
