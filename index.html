@@ -29,8 +29,8 @@
   <div id="splashScreen" class="fixed inset-0 z-50 hidden flex-col items-center justify-center bg-[#FAF6F0] px-6 text-center">
     <div class="max-w-md w-full rounded-3xl bg-white p-8 shadow-lg border border-[#EDE4DA]">
       <p class="text-[11px] tracking-[0.22em] uppercase text-[#8A7C72] mb-2">EUROPE AUTUMN 2028</p>
-      <h1 class="text-2xl font-bold text-[#2E2926] mb-3">우리 가족 유럽 가을 여행</h1>
-      <p class="text-sm text-[#5C534C] leading-relaxed mb-6">2028년 10월, 함께여서 더욱 빛날 가을을 기록하며</p>
+      <h1 id="splashTitle" class="text-xl font-bold text-[#2E2926] leading-snug whitespace-pre-line mb-5"></h1>
+      <p id="splashFooter" class="text-xs text-[#6E645D] leading-relaxed mb-6"></p>
       <button type="button" onclick="dismissSplash()" class="w-full rounded-2xl bg-[#C97A63] py-3 text-white font-semibold hover:opacity-95 transition">
         가이드북 열기
       </button>
@@ -45,10 +45,9 @@
         <h2 class="text-xl font-bold">2028 유럽 가을 여행</h2>
       </div>
 
-      <!-- 1단계: 공용 비밀번호 -->
       <div id="authStep1" class="space-y-3">
         <p class="text-xs text-[#6E645D]">먼저 가족 공용 비밀번호를 입력해 주세요.</p>
-        <input id="familyPassInput" type="password" inputmode="numeric" placeholder="공용 비밀번호 (281003)"
+        <input id="familyPassInput" type="password" inputmode="numeric" placeholder="공용 비밀번호 입력"
           onkeydown="if(event.key==='Enter') verifyFamilyPass()"
           class="w-full rounded-xl border border-[#DDD2C7] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#C97A63]" />
         <p id="authStep1Err" class="text-xs text-red-600 hidden"></p>
@@ -57,7 +56,6 @@
         </button>
       </div>
 
-      <!-- 2단계: 멤버 선택 & 개인 PIN 설정/입력 -->
       <div id="authStep2" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <p class="text-xs text-[#6E645D]">본인 이름을 선택하세요.</p>
@@ -74,7 +72,6 @@
               <button type="button" onclick="deleteSelectedMember()" class="text-[11px] px-2 py-1 rounded-lg bg-white border border-red-200 text-red-600">삭제</button>
             </div>
           </div>
-
           <p id="pinModeHint" class="text-xs text-[#6E645D]"></p>
           <input id="memberPinInput" type="password" inputmode="numeric" placeholder="개인 PIN 숫자 입력"
             onkeydown="if(event.key==='Enter') submitMemberPin()"
@@ -104,12 +101,12 @@
       </div>
       <div class="flex items-center gap-1.5">
         <button type="button" onclick="editMainTabNames()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">탭이름</button>
+        <button type="button" onclick="editCoverPhrases()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">문구수정</button>
         <button type="button" onclick="openSplash()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">표지</button>
         <button type="button" onclick="logoutApp()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">잠금</button>
       </div>
     </header>
 
-    <!-- 큰 탭 3개 -->
     <nav class="grid grid-cols-3 gap-2 px-4 pt-4">
       <button type="button" id="nav-prologue" onclick="switchTab('prologue')" class="py-2.5 rounded-2xl text-sm font-semibold bg-white border border-[#E5DBD0]"></button>
       <button type="button" id="nav-guidebook" onclick="switchTab('guidebook')" class="py-2.5 rounded-2xl text-sm font-semibold bg-white border border-[#E5DBD0]"></button>
@@ -117,7 +114,7 @@
     </nav>
 
     <main class="px-4 pt-4 space-y-4">
-      <!-- 1. 프롤로그 (인사말 / 우리의 약속 / 달력) -->
+      <!-- 1. 프롤로그 -->
       <section id="tab-prologue" class="space-y-4">
         <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE1D7]">
           <button type="button" id="sub-prologue-greeting" onclick="switchPrologueSub('greeting')" class="py-2 rounded-xl text-xs font-semibold">인사말</button>
@@ -126,27 +123,28 @@
         </div>
 
         <!-- 인사말 -->
-        <div id="prologue-greeting" class="rounded-3xl bg-white p-6 border border-[#EAE1D7] shadow-sm space-y-3">
+        <div id="prologue-greeting" class="rounded-3xl bg-white p-6 border border-[#EAE1D7] shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-lg font-bold">함께 떠나는 가을 기록장</h2>
+            <p class="text-xs font-semibold text-[#8A7C72]">가을을 선물하는 우리에게 &nbsp;│&nbsp; 2028.10.</p>
             <button type="button" onclick="editGreetingText()" class="text-xs px-2.5 py-1 rounded-lg bg-[#FAF6F0] border border-[#E2D7CC]">수정</button>
           </div>
-          <p id="greetingBody" class="text-sm text-[#4D453F] leading-relaxed whitespace-pre-line"></p>
-          <p class="pt-4 border-t border-[#F2ECE4] text-center text-xs text-[#756960]">
-            2028년 10월, 함께여서 더욱 빛날 가을을 기록하며
-          </p>
+          <p id="greetingBody" class="text-sm text-[#3F3833] leading-relaxed whitespace-pre-line"></p>
+          <p id="greetingFooter" class="pt-4 border-t border-[#F2ECE4] text-center text-xs text-[#756960]"></p>
         </div>
 
         <!-- 우리의 약속 -->
-        <div id="prologue-promise" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold">우리의 약속</h2>
-            <button type="button" onclick="addPromise()" class="text-xs px-3 py-1.5 rounded-xl theme-primary-bg text-white font-semibold">+ 약속 추가</button>
+        <div id="prologue-promise" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] shadow-sm space-y-4">
+          <div class="space-y-1">
+            <p class="text-xs text-[#7A6F67]">이번 여행에서 가장 중요한 일정은 우리 모두가 행복한 것입니다.</p>
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold">우리의 약속</h2>
+              <button type="button" onclick="addPromise()" class="text-xs px-3 py-1.5 rounded-xl theme-primary-bg text-white font-semibold">+ 약속 추가</button>
+            </div>
           </div>
           <ul id="promiseList" class="space-y-2 text-sm"></ul>
         </div>
 
-        <!-- 달력 -->
+        <!-- 달력 (날짜 선택 + 이모지 메모 + 시작일 변경) -->
         <div id="prologue-calendar" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -167,14 +165,32 @@
               <button type="button" onclick="applyCalendarStart()" class="px-2.5 py-1 rounded-lg theme-primary-bg text-white font-semibold">적용</button>
             </div>
           </div>
+
           <div class="grid grid-cols-7 text-center text-xs font-semibold text-[#8A7C72]">
             <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
           </div>
           <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-sm"></div>
+
+          <div class="rounded-2xl bg-[#FAF6F0] border border-[#E7DDD2] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span id="selectedDateLabel" class="text-xs font-bold">날짜를 선택하세요</span>
+              <button type="button" onclick="clearSelectedDateEmoji()" class="text-xs text-red-500">이모지 지우기</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setSelectedDateEmoji('✈️')" class="px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7]">✈️</button>
+              <button type="button" onclick="setSelectedDateEmoji('🍂')" class="px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7]">🍂</button>
+              <button type="button" onclick="setSelectedDateEmoji('🏨')" class="px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7]">🏨</button>
+              <button type="button" onclick="setSelectedDateEmoji('🚆')" class="px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7]">🚆</button>
+              <button type="button" onclick="setSelectedDateEmoji('🍽️')" class="px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7]">🍽️</button>
+              <button type="button" onclick="setSelectedDateEmoji('📸')" class="px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7]">📸</button>
+              <button type="button" onclick="setSelectedDateEmoji('✨')" class="px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7]">✨</button>
+              <button type="button" onclick="customDateEmoji()" class="px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7] text-xs font-semibold">직접입력</button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 2. 가이드북 (도시별 동선 · 타임테이블 · 메모/예약 · 추천 쇼핑리스트) -->
+      <!-- 2. 가이드북 -->
       <section id="tab-guidebook" class="hidden space-y-4">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="cityTabsBar"></div>
         <div class="flex flex-wrap gap-2">
@@ -182,11 +198,10 @@
           <button type="button" onclick="cycleCurrentCityTheme()" class="text-xs px-3 py-2 rounded-xl bg-white border border-[#E2D7CC] font-semibold">색상 변경</button>
           <button type="button" onclick="deleteCurrentCity()" class="text-xs px-3 py-2 rounded-xl bg-white border border-red-200 text-red-600 font-semibold">현재 도시 삭제</button>
         </div>
-
         <div id="cityDetailCard" class="rounded-3xl bg-white p-5 border theme-border shadow-sm space-y-5"></div>
       </section>
 
-      <!-- 3. 기록장 (가계부 / 오늘의 일기 / 준비물 체크리스트 / 9칸 컬러사진 미션) -->
+      <!-- 3. 기록장 -->
       <section id="tab-records" class="hidden space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE1D7]">
           <button type="button" id="sub-records-ledger" onclick="switchRecordsSub('ledger')" class="py-2 rounded-xl text-xs font-semibold">가계부</button>
@@ -195,7 +210,7 @@
           <button type="button" id="sub-records-mission" onclick="switchRecordsSub('mission')" class="py-2 rounded-xl text-xs font-semibold">9칸 사진미션</button>
         </div>
 
-        <!-- 가계부 (공용 / 개인 분리) -->
+        <!-- 가계부 -->
         <div id="records-ledger" class="rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-4">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-bold text-base">여행 가계부</h3>
@@ -214,13 +229,26 @@
           <ul id="expenseList" class="space-y-1.5 text-sm"></ul>
         </div>
 
-        <!-- 오늘의 일기 -->
+        <!-- 오늘의 일기 (날짜별 탭 + 선택적 랜덤 질문) -->
         <div id="records-diary" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-base">오늘의 일기</h3>
-            <span id="diaryOwnerLabel" class="text-xs text-[#7A6F67]"></span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="addDiaryDay()" class="text-xs px-2.5 py-1.5 rounded-xl theme-primary-bg text-white font-semibold">+ 날짜 추가</button>
+              <button type="button" onclick="deleteCurrentDiaryDay()" class="text-xs px-2.5 py-1.5 rounded-xl bg-white border border-red-200 text-red-600 font-semibold">날짜 삭제</button>
+            </div>
           </div>
-          <textarea id="diaryArea" rows="5" placeholder="오늘 가장 좋았던 순간, 먹었던 음식, 떠오른 생각을 남겨보세요." class="w-full rounded-2xl border border-[#DDD2C7] p-3 text-sm"></textarea>
+          <div id="diaryTabsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <div class="rounded-2xl bg-[#FAF6F0] border border-[#E7DDD2] p-3 flex flex-wrap items-center justify-between gap-2">
+            <p id="diaryPromptText" class="text-xs text-[#5C534C]">선택 질문: 눌러서 뽑아보세요 (답하지 않아도 됩니다)</p>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="pickRandomDiaryPrompt()" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7] font-semibold">랜덤 질문</button>
+              <button type="button" onclick="clearDiaryPrompt()" class="text-xs px-2 py-1 rounded-lg text-[#7A6F67]">비우기</button>
+            </div>
+          </div>
+
+          <textarea id="diaryArea" rows="5" placeholder="오늘의 기분과 에피소드를 남겨보세요." class="w-full rounded-2xl border border-[#DDD2C7] p-3 text-sm"></textarea>
           <div class="flex items-center justify-between">
             <p id="diaryStatus" class="text-xs text-[#6E645D]"></p>
             <button type="button" onclick="saveDiary()" class="px-4 py-2 rounded-xl bg-[#2E2926] text-white text-sm font-semibold">일기 저장</button>
@@ -237,13 +265,17 @@
           <ul id="checkList" class="space-y-1.5 text-sm"></ul>
         </div>
 
-        <!-- 9칸 컬러 사진 미션 -->
+        <!-- 9칸 컬러사진 미션 (랜덤 컬러 매칭 + 1색 선택) -->
         <div id="records-mission" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-base">9칸 컬러 사진 미션</h3>
-            <span id="missionProgress" class="text-xs font-semibold theme-primary-text"></span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base">9칸 컬러사진 미션</h3>
+            <div class="flex items-center gap-2">
+              <span id="missionProgress" class="text-xs font-semibold theme-primary-text"></span>
+              <button type="button" onclick="rerollMissionColors()" class="text-xs px-2.5 py-1 rounded-xl bg-[#FAF6F0] border border-[#DDD2C7] font-semibold">랜덤 재매칭</button>
+            </div>
           </div>
-          <p class="text-xs text-[#7A6F67]">찍은 컬러 칸을 눌러 완료 표시를 해보세요.</p>
+          <p class="text-xs text-[#7A6F67]">원하는 색을 고르거나 칸을 눌러 컬러를 찍어 저장하세요.</p>
+          <div id="colorPickerBar" class="flex flex-wrap gap-1.5"></div>
           <div id="photoMissionGrid" class="grid grid-cols-3 gap-2"></div>
         </div>
       </section>
@@ -253,20 +285,68 @@
   <script>
     const FAMILY_PASS = '281003';
     const STORAGE_KEYS = {
-      session: 'eu2028_session_v2',
-      splashSeen: 'eu2028_splash_seen_v2',
-      tabNames: 'eu2028_tab_names_v1',
-      members: 'eu2028_members_v1',
-      greeting: 'eu2028_greeting_v1',
-      promises: 'eu2028_promises_v1',
-      calStart: 'eu2028_cal_start_v2',
-      cities: 'eu2028_cities_v3',
-      sharedExpenses: 'eu2028_exp_shared_v1',
-      personalExpenses: 'eu2028_exp_personal_v1',
-      check: 'eu2028_check_v2',
-      diaryByMember: 'eu2028_diary_by_member_v1',
-      missions: 'eu2028_missions_v2'
+      session: 'eu2028_session_v3',
+      splashSeen: 'eu2028_splash_seen_v3',
+      cover: 'eu2028_cover_v1',
+      tabNames: 'eu2028_tab_names_v2',
+      members: 'eu2028_members_v2',
+      greeting: 'eu2028_greeting_v2',
+      promises: 'eu2028_promises_v2',
+      calStart: 'eu2028_cal_start_v3',
+      calMarks: 'eu2028_cal_marks_v1',
+      cities: 'eu2028_cities_v4',
+      sharedExpenses: 'eu2028_exp_shared_v2',
+      personalExpenses: 'eu2028_exp_personal_v2',
+      check: 'eu2028_check_v3',
+      diaryByMember: 'eu2028_diary_by_member_v2',
+      missions: 'eu2028_missions_v3'
     };
+
+    const DEFAULT_COVER = {
+      title: '천천히 걷고, 마음껏 머무는\n우리의 가장 아름다운 가을의 시작.',
+      footer: '2028년 10월, 함께여서 더욱 빛날 가을을 기록하며'
+    };
+
+    const DEFAULT_GREETING = `낯선 도시와 익숙한 사람들,
+아름다운 풍경과 선선한 오후,
+조금 천천히 걷고,
+조금 오래 바라보고,
+많이 웃으며 떠나는
+우리의 가을.
+
+우리는 관광객이 아닌 여행자가 되어,
+서로에게 시간을 선물하며 행복을 한아름 담아 돌아가겠습니다.
+발맞춰 걸으며 같은 풍경을 바라보고,
+스쳐 가는 순간들을 마음속에 오래 새기는 여행이 되기를 바랍니다.
+
+이번 여행이 각자의 마음속에
+오래도록 빛나는 가을이 되기를 바라며,
+건강하고 행복하게 모든 순간을 즐겨주세요.`;
+
+    const DEFAULT_PROMISES = [
+      '오늘이 가장 젊은 날임을 기억하기.',
+      '눈앞의 풍경을 서두르지 않고 바라보기.',
+      '길을 잃어도 순간을 즐기기.',
+      '조금 힘들 땐 서로에게 먼저 괜찮냐고 물어보기.',
+      '예쁜 순간은 사진으로 남기고, 더 예쁜 순간은 눈에 담기.',
+      '맛있는 것은 함께 나누고, 처음 보는 풍경에는 감탄하기.',
+      '계획대로 되지 않아도 그것 또한 우리의 여행임을 기억하기.',
+      '서로의 속도를 존중하기.',
+      '많이 웃고, 많이 이야기하기.',
+      '그리고 무엇보다 모두 건강하게, 행복하게 돌아오기.'
+    ];
+
+    const DIARY_PROMPTS = [
+      '오늘 가장 좋았던 순간은 무엇이었나요?',
+      '오늘 먹은 음식 중 가장 맛있었던 것은?',
+      '오늘 풍경과 어울려 떠오른 노래가 있나요?',
+      '함께 웃었던 에피소드 한 줄을 남겨보세요.'
+    ];
+
+    const MISSION_COLORS = [
+      '#D97757', '#E5A93C', '#6B8E6E', '#5B7C99', '#A86472',
+      '#8D6E63', '#7C7296', '#4D8B82', '#C48B5A', '#5C473E'
+    ];
 
     const CITY_THEMES = [
       { name: '테라코타', primary: '#C97A63', soft: '#F9ECE7', border: '#E8C7BC' },
@@ -296,13 +376,6 @@
       { id: 'm_hyekyung', name: '혜경', pin: '' }
     ];
 
-    const DEFAULT_GREETING = '이동 동선과 숙소, 예산과 사진을 한곳에 모으는 가족 공유 가이드북입니다.\n가이드북 탭에서 도시별 일정과 쇼핑리스트를 정리하고, 기록장에서 가계부와 일기를 함께 남겨보세요.\n건강하고 행복하게 모든 순간을 즐겨주세요.';
-    const DEFAULT_PROMISES = [
-      '무리하지 않고 하루에 꼭 1번 이상 카페에서 쉬어가기',
-      '서로 다른 취향 존중하고, 사진 예쁘게 많이 남겨주기',
-      '피곤하거나 컨디션이 안 좋으면 바로 이야기하기'
-    ];
-
     const DEFAULT_CITIES = [
       {
         id: 'city_munich', name: '뮌헨', subtitle: 'MUNICH', themeIdx: 0,
@@ -322,32 +395,21 @@
         bookings: ['뮌헨 → 인스부르크 기차 티켓 확인'],
         shopping: [],
         days: [
-          { label: 'DAY1', pins: ['역 도착', '숙소', '올드타운'], rows: [{ time: '10:30', place: '올드타운 산책', memo: '기차 하차 후 도보' }] },
-          { label: 'DAY2', pins: ['케이블카', '노르트케테'], rows: [{ time: '09:30', place: '노르트케테 전망대', memo: '겉옷 겹쳐 입기' }] }
+          { label: 'DAY1', pins: ['역 도착', '숙소', '올드타운'], rows: [{ time: '10:30', place: '올드타운 산책', memo: '기차 하차 후 도보' }] }
         ]
       },
       {
         id: 'city_mestre', name: '메스트레', subtitle: 'MESTRE', themeIdx: 2,
         diff: '한국보다 -7시간', temp: '12~19°C', currency: 'EUR',
-        note: '숙소 거점 · 당일치기 동선',
-        bookings: [],
-        shopping: [],
+        note: '숙소 거점 · 당일치기 동선', bookings: [], shopping: [],
         days: [{ label: 'DAY1', pins: ['숙소 체크인'], rows: [] }]
       },
       {
         id: 'city_trieste', name: '트리에스테', subtitle: 'TRIESTE', themeIdx: 3,
         diff: '한국보다 -7시간', temp: '13~20°C', currency: 'EUR',
-        note: '항구 카페 · 노을 산책',
-        bookings: [],
-        shopping: [],
+        note: '항구 카페 · 노을 산책', bookings: [], shopping: [],
         days: [{ label: 'DAY1', pins: ['항구 광장'], rows: [] }]
       }
-    ];
-
-    const PHOTO_MISSIONS = [
-      '붉은 벽돌', '노란 가을잎', '하늘빛 창문',
-      '따뜻한 컵', '돌길 골목', '황금빛 노을',
-      '초록 정원', '빈티지 간판', '함께 찍은 그림자'
     ];
 
     let selectedMemberId = null;
@@ -360,6 +422,10 @@
     let activeDayIdx = 0;
     let calYear = 2028;
     let calMonth = 9;
+    let selectedDateKey = '2028-10-03';
+    let selectedDiaryDate = '';
+    let activeDiaryPrompt = '';
+    let selectedMissionColor = MISSION_COLORS[0];
 
     function loadJson(key, fallback) {
       try {
@@ -373,6 +439,30 @@
       localStorage.setItem(key, JSON.stringify(val));
     }
 
+    // 표지 & 공통 문구
+    function getCover() {
+      return loadJson(STORAGE_KEYS.cover, DEFAULT_COVER);
+    }
+    function renderCoverAndFooter() {
+      const cover = getCover();
+      document.getElementById('splashTitle').textContent = cover.title;
+      document.getElementById('splashFooter').textContent = cover.footer;
+      document.getElementById('greetingFooter').textContent = cover.footer;
+    }
+    function editCoverPhrases() {
+      const cur = getCover();
+      const title = prompt('표지 메인 제목 수정:', cur.title);
+      if (title === null) return;
+      const footer = prompt('표지 & 인사말 하단 공통 문구 수정:', cur.footer);
+      if (footer === null) return;
+      saveJson(STORAGE_KEYS.cover, {
+        title: title.trim() || cur.title,
+        footer: footer.trim() || cur.footer
+      });
+      renderCoverAndFooter();
+    }
+
+    // 큰 탭 이름
     function getTabNames() {
       return loadJson(STORAGE_KEYS.tabNames, { prologue: '프롤로그', guidebook: '가이드북', records: '기록장' });
     }
@@ -384,12 +474,9 @@
     }
     function editMainTabNames() {
       const cur = getTabNames();
-      const p = prompt('첫 번째 큰 탭 이름:', cur.prologue);
-      if (p === null) return;
-      const g = prompt('두 번째 큰 탭 이름:', cur.guidebook);
-      if (g === null) return;
-      const r = prompt('세 번째 큰 탭 이름:', cur.records);
-      if (r === null) return;
+      const p = prompt('첫 번째 큰 탭 이름:', cur.prologue); if (p === null) return;
+      const g = prompt('두 번째 큰 탭 이름:', cur.guidebook); if (g === null) return;
+      const r = prompt('세 번째 큰 탭 이름:', cur.records); if (r === null) return;
       saveJson(STORAGE_KEYS.tabNames, {
         prologue: p.trim() || cur.prologue,
         guidebook: g.trim() || cur.guidebook,
@@ -398,7 +485,7 @@
       renderMainTabLabels();
     }
 
-    // 멤버/로그인
+    // 로그인
     function getMembers() {
       const list = loadJson(STORAGE_KEYS.members, null);
       if (!Array.isArray(list) || !list.length) {
@@ -428,13 +515,11 @@
     }
     function renderMemberGrid() {
       const members = getMembers();
-      const grid = document.getElementById('memberGrid');
-      grid.innerHTML = members.map((m) => {
+      document.getElementById('memberGrid').innerHTML = members.map((m) => {
         const selected = m.id === selectedMemberId;
-        const badge = m.pin ? 'PIN 설정됨' : '최초 PIN 설정';
         return `<button type="button" onclick="selectMember('${m.id}')" class="rounded-2xl border p-3 text-left transition ${selected ? 'bg-[#F9ECE7] border-[#C97A63]' : 'bg-[#FAF6F0] border-[#E5DBD0]'}">
           <div class="text-sm font-bold">${m.name}</div>
-          <div class="text-[11px] text-[#7A6F67]">${badge}</div>
+          <div class="text-[11px] text-[#7A6F67]">${m.pin ? 'PIN 설정됨' : '최초 PIN 설정'}</div>
         </button>`;
       }).join('');
     }
@@ -447,13 +532,10 @@
       document.getElementById('selectedMemberTitle').textContent = `${m.name}님`;
       document.getElementById('memberPinInput').value = '';
       document.getElementById('authStep2Err').classList.add('hidden');
-      if (!m.pin) {
-        document.getElementById('pinModeHint').textContent = '처음 입장하시네요! 앞으로 사용할 본인만의 개인 PIN을 설정해 주세요.';
-        document.getElementById('memberPinBtn').textContent = 'PIN 설정하고 입장';
-      } else {
-        document.getElementById('pinModeHint').textContent = '설정한 개인 PIN을 입력해 주세요.';
-        document.getElementById('memberPinBtn').textContent = '입장하기';
-      }
+      document.getElementById('pinModeHint').textContent = m.pin
+        ? '설정한 개인 PIN을 입력해 주세요.'
+        : '처음 입장하시네요! 앞으로 사용할 본인만의 개인 PIN을 설정해 주세요.';
+      document.getElementById('memberPinBtn').textContent = m.pin ? '입장하기' : 'PIN 설정하고 입장';
       document.getElementById('memberPinInput').focus();
     }
     function addMember() {
@@ -493,11 +575,7 @@
       if (!selectedMemberId) return;
       const input = document.getElementById('memberPinInput').value.trim();
       const err = document.getElementById('authStep2Err');
-      if (!input) {
-        err.textContent = '개인 PIN을 입력해 주세요.';
-        err.classList.remove('hidden');
-        return;
-      }
+      if (!input) { err.textContent = '개인 PIN을 입력해 주세요.'; err.classList.remove('hidden'); return; }
       const members = getMembers();
       const m = members.find((x) => x.id === selectedMemberId);
       if (!m) return;
@@ -519,12 +597,14 @@
       currentMember = member;
       document.getElementById('lockScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
-      document.getElementById('currentUserBadge').textContent = `${member.name}`;
+      document.getElementById('currentUserBadge').textContent = member.name;
       renderMainTabLabels();
+      renderCoverAndFooter();
 
       const calStart = loadJson(STORAGE_KEYS.calStart, { year: 2028, month: 9, day: 3 });
       calYear = calStart.year;
       calMonth = calStart.month;
+      selectedDateKey = `${calStart.year}-${String(calStart.month + 1).padStart(2, '0')}-${String(calStart.day || 3).padStart(2, '0')}`;
       document.getElementById('startYearInput').value = calStart.year;
       document.getElementById('startMonthSelect').value = String(calStart.month);
       document.getElementById('startDayInput').value = String(calStart.day || 3);
@@ -549,6 +629,7 @@
       backToStep1();
     }
     function openSplash() {
+      renderCoverAndFooter();
       const el = document.getElementById('splashScreen');
       el.classList.remove('hidden');
       el.classList.add('flex');
@@ -590,13 +671,13 @@
       if (sub === 'diary') renderDiary();
     }
 
-    // 프롤로그 - 인사말 / 약속 / 달력
+    // 프롤로그
     function renderGreeting() {
       document.getElementById('greetingBody').textContent = loadJson(STORAGE_KEYS.greeting, DEFAULT_GREETING);
     }
     function editGreetingText() {
       const cur = loadJson(STORAGE_KEYS.greeting, DEFAULT_GREETING);
-      const next = prompt('인사말 내용 수정:', cur);
+      const next = prompt('인사말 본문 수정:', cur);
       if (next === null) return;
       saveJson(STORAGE_KEYS.greeting, next.trim() || cur);
       renderGreeting();
@@ -624,6 +705,8 @@
       saveJson(STORAGE_KEYS.promises, list);
       renderPromises();
     }
+
+    // 달력 + 날짜 선택 + 이모지
     function shiftCalMonth(delta) {
       calMonth += delta;
       if (calMonth < 0) { calMonth = 11; calYear--; }
@@ -637,11 +720,36 @@
       if (!Number.isFinite(y) || y < 2020 || y > 2040) return;
       const safeDay = Math.min(31, Math.max(1, Number.isFinite(d) ? d : 1));
       calYear = y; calMonth = m;
+      selectedDateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
       saveJson(STORAGE_KEYS.calStart, { year: y, month: m, day: safeDay });
       renderCalendar();
     }
+    function selectCalendarDate(key) {
+      selectedDateKey = key;
+      renderCalendar();
+    }
+    function setSelectedDateEmoji(emoji) {
+      if (!selectedDateKey) return;
+      const marks = loadJson(STORAGE_KEYS.calMarks, {});
+      marks[selectedDateKey] = emoji;
+      saveJson(STORAGE_KEYS.calMarks, marks);
+      renderCalendar();
+    }
+    function clearSelectedDateEmoji() {
+      if (!selectedDateKey) return;
+      const marks = loadJson(STORAGE_KEYS.calMarks, {});
+      delete marks[selectedDateKey];
+      saveJson(STORAGE_KEYS.calMarks, marks);
+      renderCalendar();
+    }
+    function customDateEmoji() {
+      const emoji = prompt('이 날짜에 넣을 이모지를 입력하세요:');
+      if (!emoji || !emoji.trim()) return;
+      setSelectedDateEmoji(emoji.trim().slice(0, 4));
+    }
     function renderCalendar() {
       const calStart = loadJson(STORAGE_KEYS.calStart, { year: 2028, month: 9, day: 3 });
+      const marks = loadJson(STORAGE_KEYS.calMarks, {});
       document.getElementById('calStartLabel').textContent = `출발 기준: ${calStart.year}년 ${calStart.month + 1}월 ${calStart.day}일`;
       document.getElementById('calTitle').textContent = `${calYear}년 ${calMonth + 1}월`;
       const firstDay = new Date(calYear, calMonth, 1).getDay();
@@ -650,12 +758,25 @@
       grid.innerHTML = '';
       for (let i = 0; i < firstDay; i++) grid.innerHTML += '<div class="py-2"></div>';
       for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isStart = calYear === calStart.year && calMonth === calStart.month && d === calStart.day;
-        grid.innerHTML += `<div class="py-2 rounded-xl ${isStart ? 'theme-primary-bg text-white font-bold' : 'bg-[#FAF6F0] text-[#3A332E]'}">${d}</div>`;
+        const isSelected = key === selectedDateKey;
+        const emoji = marks[key] || '';
+        grid.innerHTML += `
+          <button type="button" onclick="selectCalendarDate('${key}')" class="py-1.5 rounded-xl border transition ${
+            isSelected ? 'theme-primary-bg text-white border-transparent font-bold'
+            : isStart ? 'bg-[#F9ECE7] border-[#C97A63] font-bold'
+            : 'bg-[#FAF6F0] border-transparent text-[#3A332E]'
+          }">
+            <div class="text-xs leading-tight">${d}</div>
+            <div class="text-[11px] leading-tight min-h-[14px]">${emoji}</div>
+          </button>`;
       }
+      const curEmoji = marks[selectedDateKey] || '없음';
+      document.getElementById('selectedDateLabel').textContent = `선택일: ${selectedDateKey} (이모지: ${curEmoji})`;
     }
 
-    // 가이드북 (도시)
+    // 가이드북
     function getCities() {
       const saved = loadJson(STORAGE_KEYS.cities, null);
       if (!Array.isArray(saved) || !saved.length) {
@@ -692,12 +813,7 @@
         btn.style.backgroundColor = active ? t.primary : t.soft;
         btn.style.color = active ? '#FFFFFF' : '#2E2926';
         btn.style.borderColor = t.border;
-        btn.onclick = () => {
-          activeCityIdx = idx;
-          activeDayIdx = 0;
-          renderCityTabs();
-          renderCityDetail();
-        };
+        btn.onclick = () => { activeCityIdx = idx; activeDayIdx = 0; renderCityTabs(); renderCityDetail(); };
         bar.appendChild(btn);
       });
       applyCityTheme(cities[activeCityIdx].themeIdx);
@@ -713,32 +829,26 @@
       cities.push({
         id: `city_${Date.now()}`, name: trimmed, subtitle: trimmed.toUpperCase(), themeIdx: nextThemeIdx,
         diff: '시차 입력', temp: '기온 입력', currency: 'EUR', note: '도시 메모를 입력하세요.',
-        bookings: [], shopping: [],
-        days: [{ label: 'DAY1', pins: ['도착', '숙소'], rows: [] }]
+        bookings: [], shopping: [], days: [{ label: 'DAY1', pins: ['도착', '숙소'], rows: [] }]
       });
       saveJson(STORAGE_KEYS.cities, cities);
-      activeCityIdx = cities.length - 1;
-      activeDayIdx = 0;
-      renderCityTabs();
-      renderCityDetail();
+      activeCityIdx = cities.length - 1; activeDayIdx = 0;
+      renderCityTabs(); renderCityDetail();
     }
     function cycleCurrentCityTheme() {
       const cities = getCities();
       cities[activeCityIdx].themeIdx = (cities[activeCityIdx].themeIdx + 1) % CITY_THEMES.length;
       saveJson(STORAGE_KEYS.cities, cities);
-      renderCityTabs();
-      renderCityDetail();
+      renderCityTabs(); renderCityDetail();
     }
     function deleteCurrentCity() {
       const cities = getCities();
       if (cities.length <= 1) { alert('최소 1개 도시는 남겨두어야 합니다.'); return; }
       if (!confirm(`'${cities[activeCityIdx].name}' 도시를 삭제할까요?`)) return;
       cities.splice(activeCityIdx, 1);
-      activeCityIdx = Math.max(0, activeCityIdx - 1);
-      activeDayIdx = 0;
+      activeCityIdx = Math.max(0, activeCityIdx - 1); activeDayIdx = 0;
       saveJson(STORAGE_KEYS.cities, cities);
-      renderCityTabs();
-      renderCityDetail();
+      renderCityTabs(); renderCityDetail();
     }
     function renderCityDetail() {
       const cities = getCities();
@@ -758,28 +868,20 @@
             <div>기온: <b>${city.temp}</b> · 통화: <b>${city.currency}</b></div>
           </div>
         </div>
-
         <div class="space-y-2.5">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-            ${city.days.map((d, i) => `
-              <button type="button" onclick="selectDay(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${i === activeDayIdx ? 'theme-primary-bg text-white' : 'bg-[#F5EFE8]'}">${d.label}</button>
-            `).join('')}
+            ${city.days.map((d, i) => `<button type="button" onclick="selectDay(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${i === activeDayIdx ? 'theme-primary-bg text-white' : 'bg-[#F5EFE8]'}">${d.label}</button>`).join('')}
             <button type="button" onclick="addDay()" class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs border border-dashed border-[#C7B9AC]">+ DAY</button>
           </div>
-
           <div class="rounded-2xl theme-soft-bg p-3.5 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold theme-primary-text">간단 동선 핀 (${day.label})</span>
               <button type="button" onclick="addPin()" class="text-xs font-semibold theme-primary-text">+ 핀 추가</button>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              ${day.pins.length ? day.pins.map((p, i) => `
-                <span onclick="removePin(${i})" title="클릭 시 삭제" class="cursor-pointer text-xs px-2.5 py-1 rounded-full bg-white border theme-border font-medium">${p} ×</span>
-                ${i < day.pins.length - 1 ? '<span class="text-xs text-[#9C8E82]">→</span>' : ''}
-              `).join('') : '<span class="text-xs text-[#7A6F67]">핀을 추가해 동선을 한눈에 보세요.</span>'}
+              ${day.pins.length ? day.pins.map((p, i) => `<span onclick="removePin(${i})" class="cursor-pointer text-xs px-2.5 py-1 rounded-full bg-white border theme-border font-medium">${p} ×</span>${i < day.pins.length - 1 ? '<span class="text-xs text-[#9C8E82]">→</span>' : ''}`).join('') : '<span class="text-xs text-[#7A6F67]">핀을 추가해 동선을 보세요.</span>'}
             </div>
           </div>
-
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[#4D453F]">상세 일정 타임테이블 (${day.label})</span>
@@ -798,7 +900,6 @@
             </div>
           </div>
         </div>
-
         <div class="pt-4 border-t border-[#F0E8DF] space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold text-[#4D453F]">도시 메모 & 예약 정보 (숙소 · 투어 · 교통)</h3>
@@ -809,136 +910,36 @@
           </div>
           <p class="rounded-xl bg-[#FAF6F0] px-3 py-2 text-sm">${city.note}</p>
           <ul class="space-y-1 text-xs">
-            ${city.bookings.length ? city.bookings.map((b, i) => `
-              <li class="flex items-center justify-between rounded-xl border border-[#EFE7DE] px-3 py-2">
-                <span>• ${b}</span>
-                <button type="button" onclick="removeBooking(${i})" class="text-red-500">삭제</button>
-              </li>
-            `).join('') : '<li class="text-[#8A7C72]">등록된 예약 정보가 없습니다.</li>'}
+            ${city.bookings.length ? city.bookings.map((b, i) => `<li class="flex items-center justify-between rounded-xl border border-[#EFE7DE] px-3 py-2"><span>• ${b}</span><button type="button" onclick="removeBooking(${i})" class="text-red-500">삭제</button></li>`).join('') : '<li class="text-[#8A7C72]">등록된 예약 정보가 없습니다.</li>'}
           </ul>
         </div>
-
         <div class="pt-4 border-t border-[#F0E8DF] space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold text-[#4D453F]">${city.name} 추천 쇼핑리스트</h3>
             <button type="button" onclick="addCityShopItem()" class="text-xs font-semibold theme-primary-text">+ 항목 추가</button>
           </div>
           <ul class="space-y-1.5 text-sm">
-            ${city.shopping.length ? city.shopping.map((s) => `
-              <li class="flex items-center justify-between rounded-xl bg-[#FAF6F0] px-3 py-2">
-                <span onclick="toggleCityShopItem(${s.id})" class="cursor-pointer flex-1 ${s.done ? 'line-through text-[#9B8F85]' : ''}">${s.done ? '☑' : '☐'} ${s.text}</span>
-                <button type="button" onclick="deleteCityShopItem(${s.id})" class="text-xs text-red-500">삭제</button>
-              </li>
-            `).join('') : '<li class="text-xs text-[#8A7C72]">아직 등록된 추천 쇼핑 항목이 없습니다.</li>'}
+            ${city.shopping.length ? city.shopping.map((s) => `<li class="flex items-center justify-between rounded-xl bg-[#FAF6F0] px-3 py-2"><span onclick="toggleCityShopItem(${s.id})" class="cursor-pointer flex-1 ${s.done ? 'line-through text-[#9B8F85]' : ''}">${s.done ? '☑' : '☐'} ${s.text}</span><button type="button" onclick="deleteCityShopItem(${s.id})" class="text-xs text-red-500">삭제</button></li>`).join('') : '<li class="text-xs text-[#8A7C72]">아직 등록된 추천 쇼핑 항목이 없습니다.</li>'}
           </ul>
         </div>
       `;
     }
-
     function selectDay(i) { activeDayIdx = i; renderCityDetail(); }
-    function addDay() {
-      const cities = getCities();
-      const days = cities[activeCityIdx].days;
-      days.push({ label: `DAY${days.length + 1}`, pins: [], rows: [] });
-      saveJson(STORAGE_KEYS.cities, cities);
-      activeDayIdx = days.length - 1;
-      renderCityDetail();
-    }
-    function addPin() {
-      const pin = prompt('추가할 동선 핀:');
-      if (!pin || !pin.trim()) return;
-      const cities = getCities();
-      cities[activeCityIdx].days[activeDayIdx].pins.push(pin.trim());
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function removePin(i) {
-      const cities = getCities();
-      cities[activeCityIdx].days[activeDayIdx].pins.splice(i, 1);
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function addRow() {
-      const time = prompt('시간 (예: 15:00):', '15:00');
-      if (time === null) return;
-      const place = prompt('장소/활동:');
-      if (!place || !place.trim()) return;
-      const memo = prompt('메모 (선택):', '') || '';
-      const cities = getCities();
-      cities[activeCityIdx].days[activeDayIdx].rows.push({ time: time.trim(), place: place.trim(), memo: memo.trim() });
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function editRow(i) {
-      const cities = getCities();
-      const row = cities[activeCityIdx].days[activeDayIdx].rows[i];
-      if (!row) return;
-      const time = prompt('시간 수정:', row.time);
-      if (time === null) return;
-      const place = prompt('장소/활동 수정:', row.place);
-      if (place === null) return;
-      const memo = prompt('메모 수정:', row.memo || '');
-      if (memo === null) return;
-      row.time = time.trim() || row.time;
-      row.place = place.trim() || row.place;
-      row.memo = memo.trim();
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function removeRow(i) {
-      const cities = getCities();
-      cities[activeCityIdx].days[activeDayIdx].rows.splice(i, 1);
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function editCityNote() {
-      const cities = getCities();
-      const next = prompt('도시 메모 수정:', cities[activeCityIdx].note);
-      if (next === null) return;
-      cities[activeCityIdx].note = next.trim() || cities[activeCityIdx].note;
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function addBooking() {
-      const text = prompt('예약 정보 (예: 호텔 체크인 15시, 투어 집결지):');
-      if (!text || !text.trim()) return;
-      const cities = getCities();
-      cities[activeCityIdx].bookings.push(text.trim());
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function removeBooking(i) {
-      const cities = getCities();
-      cities[activeCityIdx].bookings.splice(i, 1);
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function addCityShopItem() {
-      const text = prompt('추가할 쇼핑 항목:');
-      if (!text || !text.trim()) return;
-      const cities = getCities();
-      cities[activeCityIdx].shopping.push({ id: Date.now(), text: text.trim(), done: false });
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function toggleCityShopItem(id) {
-      const cities = getCities();
-      cities[activeCityIdx].shopping = cities[activeCityIdx].shopping.map((x) => x.id === id ? { ...x, done: !x.done } : x);
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
-    function deleteCityShopItem(id) {
-      const cities = getCities();
-      cities[activeCityIdx].shopping = cities[activeCityIdx].shopping.filter((x) => x.id !== id);
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityDetail();
-    }
+    function addDay() { const c = getCities(); c[activeCityIdx].days.push({ label: `DAY${c[activeCityIdx].days.length + 1}`, pins: [], rows: [] }); saveJson(STORAGE_KEYS.cities, c); activeDayIdx = c[activeCityIdx].days.length - 1; renderCityDetail(); }
+    function addPin() { const p = prompt('추가할 동선 핀:'); if (!p || !p.trim()) return; const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.push(p.trim()); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function removePin(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function addRow() { const time = prompt('시간:', '15:00'); if (time === null) return; const place = prompt('장소/활동:'); if (!place || !place.trim()) return; const memo = prompt('메모:', '') || ''; const c = getCities(); c[activeCityIdx].days[activeDayIdx].rows.push({ time: time.trim(), place: place.trim(), memo: memo.trim() }); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function editRow(i) { const c = getCities(); const r = c[activeCityIdx].days[activeDayIdx].rows[i]; if (!r) return; const time = prompt('시간 수정:', r.time); if (time === null) return; const place = prompt('장소 수정:', r.place); if (place === null) return; const memo = prompt('메모 수정:', r.memo || ''); if (memo === null) return; r.time = time.trim() || r.time; r.place = place.trim() || r.place; r.memo = memo.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function removeRow(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].rows.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function editCityNote() { const c = getCities(); const next = prompt('도시 메모 수정:', c[activeCityIdx].note); if (next === null) return; c[activeCityIdx].note = next.trim() || c[activeCityIdx].note; saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function addBooking() { const b = prompt('예약 정보:'); if (!b || !b.trim()) return; const c = getCities(); c[activeCityIdx].bookings.push(b.trim()); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function removeBooking(i) { const c = getCities(); c[activeCityIdx].bookings.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function addCityShopItem() { const s = prompt('추가할 쇼핑 항목:'); if (!s || !s.trim()) return; const c = getCities(); c[activeCityIdx].shopping.push({ id: Date.now(), text: s.trim(), done: false }); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function toggleCityShopItem(id) { const c = getCities(); c[activeCityIdx].shopping = c[activeCityIdx].shopping.map((x) => x.id === id ? { ...x, done: !x.done } : x); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function deleteCityShopItem(id) { const c = getCities(); c[activeCityIdx].shopping = c[activeCityIdx].shopping.filter((x) => x.id !== id); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
 
-    // 기록장 - 가계부 (공용 / 개인)
-    function switchLedgerScope(scope) {
-      ledgerScope = scope;
-      renderLedger();
-    }
+    // 기록장 - 가계부
+    function switchLedgerScope(scope) { ledgerScope = scope; renderLedger(); }
     function addExpense() {
       const title = document.getElementById('expTitle').value.trim();
       const amount = Number(document.getElementById('expAmount').value);
@@ -949,70 +950,102 @@
         saveJson(STORAGE_KEYS.sharedExpenses, list);
       } else {
         const map = loadJson(STORAGE_KEYS.personalExpenses, {});
-        const key = currentMember?.id || 'default';
-        map[key] = [{ id: Date.now(), title, amount }, ...(map[key] || [])];
+        const k = currentMember?.id || 'default';
+        map[k] = [{ id: Date.now(), title, amount }, ...(map[k] || [])];
         saveJson(STORAGE_KEYS.personalExpenses, map);
       }
-      document.getElementById('expTitle').value = '';
-      document.getElementById('expAmount').value = '';
+      document.getElementById('expTitle').value = ''; document.getElementById('expAmount').value = '';
       renderLedger();
     }
     function deleteExpense(id) {
       if (ledgerScope === 'shared') {
-        const list = loadJson(STORAGE_KEYS.sharedExpenses, []).filter((x) => x.id !== id);
-        saveJson(STORAGE_KEYS.sharedExpenses, list);
+        saveJson(STORAGE_KEYS.sharedExpenses, loadJson(STORAGE_KEYS.sharedExpenses, []).filter((x) => x.id !== id));
       } else {
         const map = loadJson(STORAGE_KEYS.personalExpenses, {});
-        const key = currentMember?.id || 'default';
-        map[key] = (map[key] || []).filter((x) => x.id !== id);
+        const k = currentMember?.id || 'default';
+        map[k] = (map[k] || []).filter((x) => x.id !== id);
         saveJson(STORAGE_KEYS.personalExpenses, map);
       }
       renderLedger();
     }
     function renderLedger() {
       const isShared = ledgerScope === 'shared';
-      document.getElementById('ledger-scope-shared').className = isShared
-        ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white'
-        : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
-      document.getElementById('ledger-scope-personal').className = !isShared
-        ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white'
-        : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
-
+      document.getElementById('ledger-scope-shared').className = isShared ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
+      document.getElementById('ledger-scope-personal').className = !isShared ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
       const owner = currentMember?.name || '나';
-      document.getElementById('ledgerScopeHint').textContent = isShared
-        ? '가족 모두가 함께 보고 기록하는 공용 가계부입니다.'
-        : `${owner}님 PIN으로 로그인했을 때만 보이는 개인 가계부입니다.`;
-
-      const list = isShared
-        ? loadJson(STORAGE_KEYS.sharedExpenses, [])
-        : ((loadJson(STORAGE_KEYS.personalExpenses, {})[currentMember?.id || 'default']) || []);
-
+      document.getElementById('ledgerScopeHint').textContent = isShared ? '가족 모두가 함께 보고 기록하는 공용 가계부입니다.' : `${owner}님 PIN으로 로그인했을 때만 보이는 개인 가계부입니다.`;
+      const list = isShared ? loadJson(STORAGE_KEYS.sharedExpenses, []) : ((loadJson(STORAGE_KEYS.personalExpenses, {})[currentMember?.id || 'default']) || []);
       const total = list.reduce((s, x) => s + x.amount, 0);
       document.getElementById('expSummary').textContent = `${isShared ? '공용' : `${owner}님 개인`} 합계: ${total.toLocaleString()}원 (${list.length}건)`;
-      document.getElementById('expenseList').innerHTML = list.length ? list.map((x) => `
-        <li class="flex items-center justify-between rounded-xl bg-[#FAF6F0] px-3 py-2">
-          <span>${isShared && x.by ? `<b class="mr-1.5 text-xs theme-primary-text">${x.by}</b>` : ''}${x.title} — ${x.amount.toLocaleString()}원</span>
-          <button type="button" onclick="deleteExpense(${x.id})" class="text-xs text-red-500">삭제</button>
-        </li>
-      `).join('') : '<li class="text-xs text-[#8A7C72] py-2">아직 기록된 내역이 없습니다.</li>';
+      document.getElementById('expenseList').innerHTML = list.length ? list.map((x) => `<li class="flex items-center justify-between rounded-xl bg-[#FAF6F0] px-3 py-2"><span>${isShared && x.by ? `<b class="mr-1.5 text-xs theme-primary-text">${x.by}</b>` : ''}${x.title} — ${x.amount.toLocaleString()}원</span><button type="button" onclick="deleteExpense(${x.id})" class="text-xs text-red-500">삭제</button></li>`).join('') : '<li class="text-xs text-[#8A7C72] py-2">아직 기록된 내역이 없습니다.</li>';
     }
 
-    // 기록장 - 일기 / 체크리스트 / 사진 미션
-    function renderDiary() {
-      const owner = currentMember?.name || '나';
-      document.getElementById('diaryOwnerLabel').textContent = `${owner}님 기록`;
+    // 기록장 - 날짜별 일기
+    function getMemberDiaryDays() {
       const map = loadJson(STORAGE_KEYS.diaryByMember, {});
-      const data = map[currentMember?.id || 'default'];
-      document.getElementById('diaryArea').value = data?.text || '';
-      document.getElementById('diaryStatus').textContent = data?.updatedAt ? `마지막 저장: ${data.updatedAt}` : '';
+      const k = currentMember?.id || 'default';
+      if (!Array.isArray(map[k]) || !map[k].length) {
+        map[k] = [{ date: selectedDateKey || '2028-10-03', prompt: '', text: '', updatedAt: '' }];
+        saveJson(STORAGE_KEYS.diaryByMember, map);
+      }
+      if (!selectedDiaryDate || !map[k].some((d) => d.date === selectedDiaryDate)) {
+        selectedDiaryDate = map[k][0].date;
+      }
+      return { map, k, days: map[k] };
+    }
+    function renderDiary() {
+      const { days } = getMemberDiaryDays();
+      document.getElementById('diaryTabsBar').innerHTML = days.map((d) => `
+        <button type="button" onclick="selectDiaryDate('${d.date}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${d.date === selectedDiaryDate ? 'theme-primary-bg text-white' : 'bg-[#FAF6F0] text-[#5C534C]'}">${d.date}</button>
+      `).join('');
+      const cur = days.find((d) => d.date === selectedDiaryDate) || days[0];
+      activeDiaryPrompt = cur.prompt || '';
+      document.getElementById('diaryPromptText').textContent = activeDiaryPrompt ? `선택 질문: ${activeDiaryPrompt}` : '선택 질문: 눌러서 뽑아보세요 (답하지 않아도 됩니다)';
+      document.getElementById('diaryArea').value = cur.text || '';
+      document.getElementById('diaryStatus').textContent = cur.updatedAt ? `마지막 저장: ${cur.updatedAt}` : '';
+    }
+    function selectDiaryDate(date) { selectedDiaryDate = date; renderDiary(); }
+    function addDiaryDay() {
+      const date = prompt('일기 날짜 (예: 2028-10-04):', selectedDateKey || '2028-10-04');
+      if (!date || !date.trim()) return;
+      const clean = date.trim();
+      const { map, k, days } = getMemberDiaryDays();
+      if (!days.some((d) => d.date === clean)) {
+        days.push({ date: clean, prompt: '', text: '', updatedAt: '' });
+        saveJson(STORAGE_KEYS.diaryByMember, map);
+      }
+      selectedDiaryDate = clean;
+      renderDiary();
+    }
+    function deleteCurrentDiaryDay() {
+      const { map, k, days } = getMemberDiaryDays();
+      if (days.length <= 1) { alert('최소 1개 날짜 탭은 남겨두어야 합니다.'); return; }
+      if (!confirm(`${selectedDiaryDate} 일기를 삭제할까요?`)) return;
+      map[k] = days.filter((d) => d.date !== selectedDiaryDate);
+      selectedDiaryDate = map[k][0].date;
+      saveJson(STORAGE_KEYS.diaryByMember, map);
+      renderDiary();
+    }
+    function pickRandomDiaryPrompt() {
+      activeDiaryPrompt = DIARY_PROMPTS[Math.floor(Math.random() * DIARY_PROMPTS.length)];
+      document.getElementById('diaryPromptText').textContent = `선택 질문: ${activeDiaryPrompt}`;
+    }
+    function clearDiaryPrompt() {
+      activeDiaryPrompt = '';
+      document.getElementById('diaryPromptText').textContent = '선택 질문: 눌러서 뽑아보세요 (답하지 않아도 됩니다)';
     }
     function saveDiary() {
-      const map = loadJson(STORAGE_KEYS.diaryByMember, {});
+      const { map, days } = getMemberDiaryDays();
+      const cur = days.find((d) => d.date === selectedDiaryDate) || days[0];
       const updatedAt = new Date().toLocaleString('ko-KR');
-      map[currentMember?.id || 'default'] = { text: document.getElementById('diaryArea').value, updatedAt };
+      cur.prompt = activeDiaryPrompt;
+      cur.text = document.getElementById('diaryArea').value;
+      cur.updatedAt = updatedAt;
       saveJson(STORAGE_KEYS.diaryByMember, map);
       document.getElementById('diaryStatus').textContent = `저장됨: ${updatedAt}`;
     }
+
+    // 기록장 - 체크리스트 (삭제 버튼 포함)
     function addCheckItem() {
       const input = document.getElementById('checkInput');
       const text = input.value.trim();
@@ -1028,26 +1061,72 @@
       saveJson(STORAGE_KEYS.check, list);
       renderCheckList();
     }
+    function deleteCheckItem(id) {
+      saveJson(STORAGE_KEYS.check, loadJson(STORAGE_KEYS.check, []).filter((x) => x.id !== id));
+      renderCheckList();
+    }
     function renderCheckList() {
       const list = loadJson(STORAGE_KEYS.check, []);
-      document.getElementById('checkList').innerHTML = list.map((x) => `
-        <li onclick="toggleCheckItem(${x.id})" class="cursor-pointer rounded-xl bg-[#FAF6F0] px-3 py-2 ${x.done ? 'line-through text-[#9B8F85]' : ''}">${x.done ? '☑' : '☐'} ${x.text}</li>
-      `).join('');
+      document.getElementById('checkList').innerHTML = list.length ? list.map((x) => `
+        <li class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2">
+          <span onclick="toggleCheckItem(${x.id})" class="cursor-pointer flex-1 ${x.done ? 'line-through text-[#9B8F85]' : ''}">${x.done ? '☑' : '☐'} ${x.text}</span>
+          <button type="button" onclick="deleteCheckItem(${x.id})" class="text-xs text-red-500">삭제</button>
+        </li>
+      `).join('') : '<li class="text-xs text-[#8A7C72] py-2">등록된 준비물이 없습니다.</li>';
     }
-    function renderMissions() {
-      const doneSet = new Set(loadJson(STORAGE_KEYS.missions, []));
-      document.getElementById('missionProgress').textContent = `${doneSet.size} / ${PHOTO_MISSIONS.length} 완료`;
-      document.getElementById('photoMissionGrid').innerHTML = PHOTO_MISSIONS.map((label, i) => {
-        const active = doneSet.has(i);
-        return `<button type="button" onclick="toggleMission(${i})" class="rounded-2xl p-3 text-xs font-semibold border ${active ? 'theme-primary-bg text-white border-transparent' : 'bg-[#FAF6F0] border-[#E5DBD0]'}">${active ? '✓ ' : ''}${label}</button>`;
-      }).join('');
+
+    // 기록장 - 9칸 컬러사진 미션 (랜덤 컬러 매칭 + 1색 선택)
+    function getMissionCells() {
+      const saved = loadJson(STORAGE_KEYS.missions, null);
+      if (Array.isArray(saved) && saved.length === 9) return saved;
+      const fresh = Array.from({ length: 9 }, () => ({
+        color: MISSION_COLORS[Math.floor(Math.random() * MISSION_COLORS.length)],
+        done: false
+      }));
+      saveJson(STORAGE_KEYS.missions, fresh);
+      return fresh;
     }
-    function toggleMission(i) {
-      const set = new Set(loadJson(STORAGE_KEYS.missions, []));
-      if (set.has(i)) set.delete(i); else set.add(i);
-      saveJson(STORAGE_KEYS.missions, [...set]);
+    function rerollMissionColors() {
+      const cells = getMissionCells().map((c) => ({
+        ...c,
+        color: MISSION_COLORS[Math.floor(Math.random() * MISSION_COLORS.length)]
+      }));
+      saveJson(STORAGE_KEYS.missions, cells);
       renderMissions();
     }
+    function renderColorPicker() {
+      document.getElementById('colorPickerBar').innerHTML = MISSION_COLORS.map((hex) => `
+        <button type="button" onclick="selectMissionColor('${hex}')" class="w-7 h-7 rounded-full border-2 ${selectedMissionColor === hex ? 'border-[#2E2926] scale-110' : 'border-white'}" style="background-color:${hex}" title="${hex}"></button>
+      `).join('');
+    }
+    function selectMissionColor(hex) {
+      selectedMissionColor = hex;
+      renderColorPicker();
+    }
+    function applyColorToMissionCell(i) {
+      const cells = getMissionCells();
+      if (cells[i].color === selectedMissionColor && cells[i].done) {
+        cells[i].done = false;
+      } else {
+        cells[i].color = selectedMissionColor;
+        cells[i].done = true;
+      }
+      saveJson(STORAGE_KEYS.missions, cells);
+      renderMissions();
+    }
+    function renderMissions() {
+      renderColorPicker();
+      const cells = getMissionCells();
+      const doneCount = cells.filter((c) => c.done).length;
+      document.getElementById('missionProgress').textContent = `${doneCount} / 9 완료`;
+      document.getElementById('photoMissionGrid').innerHTML = cells.map((c, i) => `
+        <button type="button" onclick="applyColorToMissionCell(${i})" class="h-24 rounded-2xl p-2.5 flex flex-col justify-between text-left text-white shadow-sm border-2 ${c.done ? 'border-[#2E2926]' : 'border-transparent'}" style="background-color:${c.color}">
+          <span class="text-[11px] font-bold opacity-90">#${i + 1}</span>
+          <span class="text-xs font-bold">${c.done ? '✓ 컬러 완료' : '눌러서 찍기'}</span>
+        </button>
+      `).join('');
+    }
+
     function renderRecords() {
       renderLedger();
       renderDiary();
@@ -1056,6 +1135,7 @@
     }
 
     (function init() {
+      renderCoverAndFooter();
       const session = loadJson(STORAGE_KEYS.session, null);
       if (session && session.id && session.name) {
         enterApp(session);
