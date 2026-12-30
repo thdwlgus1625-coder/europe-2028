@@ -101,7 +101,6 @@
         <p id="calStartLabel" class="text-[11px] text-[#7A6F67]"></p>
       </div>
       <div class="flex items-center gap-1 flex-wrap justify-end">
-        <button type="button" onclick="openAiSettings()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-[#2E2926] text-white font-semibold">✨ AI설정</button>
         <button type="button" onclick="editMainTabNames()" class="text-[11px] px-2 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">탭이름</button>
         <button type="button" onclick="editCoverPhrases()" class="text-[11px] px-2 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">문구</button>
         <button type="button" onclick="openSplash()" class="text-[11px] px-2 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">표지</button>
@@ -329,7 +328,7 @@
         <div id="records-ai" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-base">✨ AI 여행 비서</h3>
-            <button type="button" onclick="openAiSettings()" class="text-xs px-2.5 py-1 rounded-lg bg-[#FAF6F0] border border-[#E2D7CC]">API 키 설정</button>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-[#E6F4EA] text-[#1E7E34] font-semibold">Firebase AI 연결됨</span>
           </div>
           <p class="text-xs text-[#6E645D]">예: "뮌헨에서 비 오면 엄마랑 이모들이랑 가기 좋은 실내 코스 추천해줘", "해산물 안 먹는 메뉴로 오스트리아 식당 추천해줘"</p>
           <textarea id="aiAskInput" rows="3" placeholder="궁금한 여행 질문을 입력하세요." class="w-full rounded-2xl border border-[#DDD2C7] p-3 text-sm"></textarea>
@@ -340,10 +339,11 @@
     </main>
   </div>
 
-  <!-- Firebase SDK (CDN 모듈 방식) -->
+  <!-- Firebase SDK (11.9.1 통합: Firestore + AI Logic) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
+    import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-ai.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCv9soPZD60-FpCwX8PQMg8FpS8VRA1lys",
@@ -357,6 +357,13 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+    window.firebaseCallGemini = async function (parts) {
+      const model = getGenerativeModel(ai, { model: "gemini-2.5-flash-lite" });
+      const result = await model.generateContent(parts);
+      return result.response.text() || "응답 내용이 비어 있습니다.";
+    };
 
     const SHARED_KEYS = new Set([
       'eu2028_cover_v1',
@@ -416,8 +423,6 @@
 
   <script>
     const FAMILY_PASS = '281003';
-    const AI_KEY_STORAGE = 'eu2028_gemini_api_key';
-    const AI_MODEL_CACHE_STORAGE = 'eu2028_gemini_model_cache';
     const STORAGE_KEYS = {
       session: 'eu2028_session_v3',
       splashSeen: 'eu2028_splash_seen_v3',
@@ -436,73 +441,14 @@
       missions: 'eu2028_missions_v4'
     };
 
-    // --- Gemini AI 헬퍼 (기기 localStorage 키 전용 + 12초 타임아웃/후보 축소) ---
-    function getAiKey() {
-      return (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
-    }
-    function openAiSettings() {
-      const cur = getAiKey();
-      const input = prompt(
-        '이 기기에만 저장할 Gemini API 키를 입력하세요.\n(비우고 확인을 누르면 저장된 키를 삭제합니다.)',
-        cur
-      );
-      if (input === null) return;
-      const clean = input.trim();
-      if (!clean) {
-        localStorage.removeItem(AI_KEY_STORAGE);
-        localStorage.removeItem(AI_MODEL_CACHE_STORAGE);
-        alert('저장된 API 키를 삭제했습니다.');
-      } else {
-        localStorage.setItem(AI_KEY_STORAGE, clean);
-        localStorage.removeItem(AI_MODEL_CACHE_STORAGE);
-        alert('API 키가 이 기기에 안전하게 저장되었습니다!');
-      }
-    }
+    // --- Firebase AI Logic 호출 헬퍼 ---
     async function callGemini(parts) {
-      const key = getAiKey();
-      if (!key) {
-        openAiSettings();
-        throw new Error('API 키를 먼저 입력해 주세요.');
+      if (typeof window.firebaseCallGemini !== 'function') {
+        throw new Error('Firebase AI 모듈이 아직 준비되지 않았습니다. 잠시 후 다시 시도해 주세요.');
       }
-
-      const candidates = [
-        (localStorage.getItem(AI_MODEL_CACHE_STORAGE) || '').trim(),
-        'gemini-2.5-flash-lite',
-        'gemini-flash-latest'
-      ].filter((v, i, arr) => v && arr.indexOf(v) === i).slice(0, 2);
-
-      let lastError = '응답 없음';
-
-      for (const modelName of candidates) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 30000);
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(key)}`;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({ contents: [{ parts }] })
-          });
-          clearTimeout(timer);
-
-          if (res.ok) {
-            localStorage.setItem(AI_MODEL_CACHE_STORAGE, modelName);
-            const data = await res.json();
-            return data?.candidates?.[0]?.content?.parts?.[0]?.text || '응답 내용이 비어 있습니다.';
-          }
-
-          const errText = await res.text();
-          lastError = `AI 응답 오류 (${res.status}): ${errText.slice(0, 140)}`;
-          if (res.status !== 404 && res.status !== 503) break;
-        } catch (err) {
-          clearTimeout(timer);
-          lastError = err?.name === 'AbortError' ? `${modelName} 응답 시간 초과(12초)` : err.message;
-        }
-      }
-
-      throw new Error(lastError);
+      return await window.firebaseCallGemini(parts);
     }
+
     async function handleReceiptScan(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -525,7 +471,7 @@
   "currency": "KRW | EUR | CHF | HUF | NOK 중 하나"
 }`;
         const raw = await callGemini([
-          { text: promptText },
+          promptText,
           { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
         ]);
         const jsonStr = raw.replace(/```json|```/g, '').trim();
@@ -542,6 +488,7 @@
         e.target.value = '';
       }
     }
+
     async function aiSummarizeCurrentDay() {
       const box = document.getElementById('aiDaySummaryBox');
       box.classList.remove('hidden');
@@ -551,14 +498,13 @@
         const city = cities[activeCityIdx];
         const day = city.days[activeDayIdx];
         const text = `도시: ${city.name}, 날짜: ${day.label}\n메모: ${day.note || '없음'}\n동선 핀: ${(day.pins || []).join(' -> ')}\n예약: ${(day.bookings || []).join(', ')}\n일정: ${(day.rows || []).map((r) => `${r.time} ${r.place} (${r.memo || ''})`).join('\n')}`;
-        const reply = await callGemini([
-          { text: `다음 유럽 가족 여행 일정을 엄마·이모님들도 한눈에 보기 좋게 4~5줄로 핵심만 깔끔하게 요약해 줘. 이동 팁도 1줄 추가해 줘.\n\n${text}` }
-        ]);
+        const reply = await callGemini(`다음 유럽 가족 여행 일정을 엄마·이모님들도 한눈에 보기 좋게 4~5줄로 핵심만 깔끔하게 요약해 줘. 이동 팁도 1줄 추가해 줘.\n\n${text}`);
         box.textContent = reply;
       } catch (err) {
         box.textContent = `요약 실패: ${err.message}`;
       }
     }
+
     async function askAiAssistant() {
       const q = document.getElementById('aiAskInput').value.trim();
       const box = document.getElementById('aiAskResult');
@@ -566,9 +512,7 @@
       box.classList.remove('hidden');
       box.textContent = '답변을 작성하는 중입니다...';
       try {
-        const reply = await callGemini([
-          { text: `너는 2028년 10월 유럽 가족 여행(나, 엄마, 이모 2명)의 친절한 AI 여행 비서야. 간결하고 실용적으로 한국어로 답해줘.\n\n질문: ${q}` }
-        ]);
+        const reply = await callGemini(`너는 2028년 10월 유럽 가족 여행(나, 엄마, 이모 2명)의 친절한 AI 여행 비서야. 간결하고 실용적으로 한국어로 답해줘.\n\n질문: ${q}`);
         box.textContent = reply;
       } catch (err) {
         box.textContent = `질문 실패: ${err.message}`;
