@@ -359,12 +359,10 @@
     const RECAPTCHA_SITE_KEY = "6LedtFQuAAAAAKMT1jj_A18CrLuOb1I4adR-YOdj";
 
     const app = initializeApp(firebaseConfig);
-    if (RECAPTCHA_SITE_KEY && !RECAPTCHA_SITE_KEY.startsWith("여기에_")) {
-      initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
-        isTokenAutoRefreshEnabled: true
-      });
-    }
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
+      isTokenAutoRefreshEnabled: true
+    });
 
     const db = getFirestore(app);
     const ai = getAI(app, { backend: new GoogleAIBackend() });
