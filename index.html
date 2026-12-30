@@ -210,7 +210,7 @@
           <button type="button" id="sub-records-mission" onclick="switchRecordsSub('mission')" class="py-2 rounded-xl text-xs font-semibold">9칸 사진미션</button>
         </div>
 
-        <!-- 가계부 (다중 화폐 + 카테고리 + 공용/개인 분리) -->
+        <!-- 가계부 (날짜 + 카테고리 컬러 + 다중 화폐 + 날짜별/통화별 합계) -->
         <div id="records-ledger" class="rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-base">여행 가계부</h3>
@@ -221,7 +221,8 @@
           </div>
           <p id="ledgerScopeHint" class="text-xs text-[#6E645D]"></p>
 
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+            <input id="expDate" type="date" class="col-span-2 sm:col-span-1 rounded-xl border border-[#DDD2C7] px-2.5 py-2 text-xs bg-white" />
             <select id="expCategory" class="rounded-xl border border-[#DDD2C7] px-2.5 py-2 text-sm bg-white">
               <option value="식비">식비</option>
               <option value="주유비">주유비</option>
@@ -230,7 +231,7 @@
               <option value="쇼핑">쇼핑</option>
               <option value="기타">기타</option>
             </select>
-            <input id="expTitle" type="text" placeholder="항목명 (예: 시티택스)" class="rounded-xl border border-[#DDD2C7] px-3 py-2 text-sm" />
+            <input id="expTitle" type="text" placeholder="항목명 (예: 시티택스)" class="col-span-2 sm:col-span-1 rounded-xl border border-[#DDD2C7] px-3 py-2 text-sm" />
             <input id="expAmount" type="number" step="any" placeholder="금액" class="rounded-xl border border-[#DDD2C7] px-3 py-2 text-sm" />
             <select id="expCurrency" class="rounded-xl border border-[#DDD2C7] px-2.5 py-2 text-sm bg-white">
               <option value="KRW">KRW (한국)</option>
@@ -242,7 +243,11 @@
             <button type="button" onclick="addExpense()" class="col-span-2 sm:col-span-1 rounded-xl theme-primary-bg text-white text-sm font-semibold py-2">기록 추가</button>
           </div>
 
-          <div id="expCurrencySummary" class="flex flex-wrap gap-1.5"></div>
+          <div class="space-y-2">
+            <div id="expCurrencySummary" class="flex flex-wrap gap-1.5"></div>
+            <div id="expDailySummary" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
           <ul id="expenseList" class="space-y-1.5 text-sm"></ul>
         </div>
 
@@ -282,7 +287,7 @@
           <ul id="checkList" class="space-y-1.5 text-sm"></ul>
         </div>
 
-        <!-- 9칸 컬러사진 미션 (DAY별 단일 컬러 9칸) -->
+        <!-- 9칸 컬러사진 미션 -->
         <div id="records-mission" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-base">9칸 컬러사진 미션</h3>
@@ -320,9 +325,9 @@
       promises: 'eu2028_promises_v2',
       calStart: 'eu2028_cal_start_v3',
       calMarks: 'eu2028_cal_marks_v1',
-      cities: 'eu2028_cities_v4',
-      sharedExpenses: 'eu2028_exp_shared_v3',
-      personalExpenses: 'eu2028_exp_personal_v3',
+      cities: 'eu2028_cities_v5',
+      sharedExpenses: 'eu2028_exp_shared_v4',
+      personalExpenses: 'eu2028_exp_personal_v4',
       check: 'eu2028_check_v3',
       diaryByMember: 'eu2028_diary_by_member_v2',
       missions: 'eu2028_missions_v4'
@@ -377,6 +382,15 @@
       NOK: { label: '크로네', symbol: 'NOK ', decimals: 2 }
     };
 
+    const CATEGORY_STYLE = {
+      '식비': { bg: '#FFF1E8', text: '#C95A2B', border: '#F5C9B0' },
+      '주유비': { bg: '#FEF5E4', text: '#9A6700', border: '#EBD19A' },
+      '숙소': { bg: '#F4EEF7', text: '#6E477D', border: '#D5C2DE' },
+      '교통/시티택스': { bg: '#E8F4FA', text: '#1D6FA5', border: '#B9DDF0' },
+      '쇼핑': { bg: '#FCEEF2', text: '#A84263', border: '#EBC2D0' },
+      '기타': { bg: '#F2EFEA', text: '#5C534C', border: '#D8CFC5' }
+    };
+
     const DAILY_COLOR_MISSIONS = [
       { name: '레드', hex: '#D9534F' },
       { name: '테라코타', hex: '#C97A63' },
@@ -420,35 +434,31 @@
       {
         id: 'city_munich', name: '뮌헨', subtitle: 'MUNICH', themeIdx: 0,
         diff: '한국보다 -7시간', temp: '6~14°C', currency: 'EUR',
-        note: '구시가지 산책 · 마켓 간식',
-        bookings: ['항공 도착 터미널/공항 호텔 확인'],
         shopping: [{ id: 1, text: '슈퍼마켓 린도르 초콜릿', done: false }],
         days: [
-          { label: 'DAY1', pins: ['공항', '호텔 체크인', '마리엔플라츠'], rows: [{ time: '14:00', place: '마리엔플라츠', memo: '첫 산책' }] },
-          { label: 'DAY2', pins: ['프라우엔교회', '빅투알리엔', '레지덴츠'], rows: [{ time: '10:00', place: '빅투알리엔마르크트', memo: '점심 간식' }] }
+          { label: 'DAY1', note: '공항 근처 숙소 · 첫 산책', bookings: ['항공 도착 터미널 확인'], pins: ['공항', '호텔 체크인', '마리엔플라츠'], rows: [{ time: '14:00', place: '마리엔플라츠', memo: '첫 산책' }] },
+          { label: 'DAY2', note: '구시가지 · 마켓 간식', bookings: ['레지덴츠 입장권 확인'], pins: ['프라우엔교회', '빅투알리엔', '레지덴츠'], rows: [{ time: '10:00', place: '빅투알리엔마르크트', memo: '점심 간식' }] }
         ]
       },
       {
         id: 'city_innsbruck', name: '인스부르크', subtitle: 'INNSBRUCK', themeIdx: 1,
         diff: '한국보다 -7시간', temp: '5~13°C', currency: 'EUR',
-        note: '알프스 전망 · 올드타운 산책',
-        bookings: ['뮌헨 → 인스부르크 기차 티켓 확인'],
         shopping: [],
         days: [
-          { label: 'DAY1', pins: ['역 도착', '숙소', '올드타운'], rows: [{ time: '10:30', place: '올드타운 산책', memo: '기차 하차 후 도보' }] }
+          { label: 'DAY1', note: '역 도보 이동 · 숙소 체크인', bookings: ['뮌헨→인스부르크 기차 좌석'], pins: ['역 도착', '숙소', '올드타운'], rows: [{ time: '10:30', place: '올드타운 산책', memo: '기차 하차 후 도보' }] }
         ]
       },
       {
         id: 'city_mestre', name: '메스트레', subtitle: 'MESTRE', themeIdx: 2,
         diff: '한국보다 -7시간', temp: '12~19°C', currency: 'EUR',
-        note: '숙소 거점 · 당일치기 동선', bookings: [], shopping: [],
-        days: [{ label: 'DAY1', pins: ['숙소 체크인'], rows: [] }]
+        shopping: [],
+        days: [{ label: 'DAY1', note: '숙소 거점 체크인', bookings: [], pins: ['숙소 체크인'], rows: [] }]
       },
       {
         id: 'city_trieste', name: '트리에스테', subtitle: 'TRIESTE', themeIdx: 3,
         diff: '한국보다 -7시간', temp: '13~20°C', currency: 'EUR',
-        note: '항구 카페 · 노을 산책', bookings: [], shopping: [],
-        days: [{ label: 'DAY1', pins: ['항구 광장'], rows: [] }]
+        shopping: [],
+        days: [{ label: 'DAY1', note: '항구 카페 · 노을 산책', bookings: [], pins: ['항구 광장'], rows: [] }]
       }
     ];
 
@@ -479,9 +489,7 @@
       localStorage.setItem(key, JSON.stringify(val));
     }
 
-    function getCover() {
-      return loadJson(STORAGE_KEYS.cover, DEFAULT_COVER);
-    }
+    function getCover() { return loadJson(STORAGE_KEYS.cover, DEFAULT_COVER); }
     function renderCoverAndFooter() {
       const cover = getCover();
       document.getElementById('splashTitle').textContent = cover.title;
@@ -490,20 +498,13 @@
     }
     function editCoverPhrases() {
       const cur = getCover();
-      const title = prompt('표지 메인 제목 수정:', cur.title);
-      if (title === null) return;
-      const footer = prompt('표지 & 인사말 하단 공통 문구 수정:', cur.footer);
-      if (footer === null) return;
-      saveJson(STORAGE_KEYS.cover, {
-        title: title.trim() || cur.title,
-        footer: footer.trim() || cur.footer
-      });
+      const title = prompt('표지 메인 제목 수정:', cur.title); if (title === null) return;
+      const footer = prompt('표지 & 인사말 하단 공통 문구 수정:', cur.footer); if (footer === null) return;
+      saveJson(STORAGE_KEYS.cover, { title: title.trim() || cur.title, footer: footer.trim() || cur.footer });
       renderCoverAndFooter();
     }
 
-    function getTabNames() {
-      return loadJson(STORAGE_KEYS.tabNames, { prologue: '프롤로그', guidebook: '가이드북', records: '기록장' });
-    }
+    function getTabNames() { return loadJson(STORAGE_KEYS.tabNames, { prologue: '프롤로그', guidebook: '가이드북', records: '기록장' }); }
     function renderMainTabLabels() {
       const n = getTabNames();
       document.getElementById('nav-prologue').textContent = n.prologue;
@@ -515,30 +516,19 @@
       const p = prompt('첫 번째 큰 탭 이름:', cur.prologue); if (p === null) return;
       const g = prompt('두 번째 큰 탭 이름:', cur.guidebook); if (g === null) return;
       const r = prompt('세 번째 큰 탭 이름:', cur.records); if (r === null) return;
-      saveJson(STORAGE_KEYS.tabNames, {
-        prologue: p.trim() || cur.prologue,
-        guidebook: g.trim() || cur.guidebook,
-        records: r.trim() || cur.records
-      });
+      saveJson(STORAGE_KEYS.tabNames, { prologue: p.trim() || cur.prologue, guidebook: g.trim() || cur.guidebook, records: r.trim() || cur.records });
       renderMainTabLabels();
     }
 
     function getMembers() {
       const list = loadJson(STORAGE_KEYS.members, null);
-      if (!Array.isArray(list) || !list.length) {
-        saveJson(STORAGE_KEYS.members, DEFAULT_MEMBERS);
-        return structuredClone(DEFAULT_MEMBERS);
-      }
+      if (!Array.isArray(list) || !list.length) { saveJson(STORAGE_KEYS.members, DEFAULT_MEMBERS); return structuredClone(DEFAULT_MEMBERS); }
       return list;
     }
     function verifyFamilyPass() {
       const val = document.getElementById('familyPassInput').value.trim();
       const err = document.getElementById('authStep1Err');
-      if (val !== FAMILY_PASS) {
-        err.textContent = '공용 비밀번호가 맞지 않습니다.';
-        err.classList.remove('hidden');
-        return;
-      }
+      if (val !== FAMILY_PASS) { err.textContent = '공용 비밀번호가 맞지 않습니다.'; err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
       document.getElementById('authStep1').classList.add('hidden');
       document.getElementById('authStep2').classList.remove('hidden');
@@ -569,9 +559,7 @@
       document.getElementById('selectedMemberTitle').textContent = `${m.name}님`;
       document.getElementById('memberPinInput').value = '';
       document.getElementById('authStep2Err').classList.add('hidden');
-      document.getElementById('pinModeHint').textContent = m.pin
-        ? '설정한 개인 PIN을 입력해 주세요.'
-        : '처음 입장하시네요! 앞으로 사용할 본인만의 개인 PIN을 설정해 주세요.';
+      document.getElementById('pinModeHint').textContent = m.pin ? '설정한 개인 PIN을 입력해 주세요.' : '처음 입장하시네요! 앞으로 사용할 본인만의 개인 PIN을 설정해 주세요.';
       document.getElementById('memberPinBtn').textContent = m.pin ? '입장하기' : 'PIN 설정하고 입장';
       document.getElementById('memberPinInput').focus();
     }
@@ -580,50 +568,31 @@
       if (!name || !name.trim()) return;
       const members = getMembers();
       const nm = { id: `m_${Date.now()}`, name: name.trim(), pin: '' };
-      members.push(nm);
-      saveJson(STORAGE_KEYS.members, members);
-      renderMemberGrid();
-      selectMember(nm.id);
+      members.push(nm); saveJson(STORAGE_KEYS.members, members);
+      renderMemberGrid(); selectMember(nm.id);
     }
     function renameSelectedMember() {
       if (!selectedMemberId) return;
-      const members = getMembers();
-      const m = members.find((x) => x.id === selectedMemberId);
-      if (!m) return;
-      const next = prompt('변경할 이름:', m.name);
-      if (!next || !next.trim()) return;
-      m.name = next.trim();
-      saveJson(STORAGE_KEYS.members, members);
-      renderMemberGrid();
-      selectMember(m.id);
+      const members = getMembers(); const m = members.find((x) => x.id === selectedMemberId); if (!m) return;
+      const next = prompt('변경할 이름:', m.name); if (!next || !next.trim()) return;
+      m.name = next.trim(); saveJson(STORAGE_KEYS.members, members); renderMemberGrid(); selectMember(m.id);
     }
     function deleteSelectedMember() {
       if (!selectedMemberId) return;
-      const members = getMembers();
-      if (members.length <= 1) { alert('최소 1명은 남아 있어야 합니다.'); return; }
+      const members = getMembers(); if (members.length <= 1) { alert('최소 1명은 남아 있어야 합니다.'); return; }
       const m = members.find((x) => x.id === selectedMemberId);
       if (!m || !confirm(`'${m.name}' 멤버를 삭제할까요?`)) return;
       saveJson(STORAGE_KEYS.members, members.filter((x) => x.id !== selectedMemberId));
-      selectedMemberId = null;
-      document.getElementById('memberPinBox').classList.add('hidden');
-      renderMemberGrid();
+      selectedMemberId = null; document.getElementById('memberPinBox').classList.add('hidden'); renderMemberGrid();
     }
     function submitMemberPin() {
       if (!selectedMemberId) return;
       const input = document.getElementById('memberPinInput').value.trim();
       const err = document.getElementById('authStep2Err');
       if (!input) { err.textContent = '개인 PIN을 입력해 주세요.'; err.classList.remove('hidden'); return; }
-      const members = getMembers();
-      const m = members.find((x) => x.id === selectedMemberId);
-      if (!m) return;
-      if (!m.pin) {
-        m.pin = input;
-        saveJson(STORAGE_KEYS.members, members);
-      } else if (m.pin !== input) {
-        err.textContent = '개인 PIN이 일치하지 않습니다.';
-        err.classList.remove('hidden');
-        return;
-      }
+      const members = getMembers(); const m = members.find((x) => x.id === selectedMemberId); if (!m) return;
+      if (!m.pin) { m.pin = input; saveJson(STORAGE_KEYS.members, members); }
+      else if (m.pin !== input) { err.textContent = '개인 PIN이 일치하지 않습니다.'; err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
       currentMember = { id: m.id, name: m.name };
       saveJson(STORAGE_KEYS.session, currentMember);
@@ -635,89 +604,57 @@
       document.getElementById('lockScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('currentUserBadge').textContent = member.name;
-      renderMainTabLabels();
-      renderCoverAndFooter();
+      renderMainTabLabels(); renderCoverAndFooter();
 
       const calStart = loadJson(STORAGE_KEYS.calStart, { year: 2028, month: 9, day: 3 });
-      calYear = calStart.year;
-      calMonth = calStart.month;
+      calYear = calStart.year; calMonth = calStart.month;
       selectedDateKey = `${calStart.year}-${String(calStart.month + 1).padStart(2, '0')}-${String(calStart.day || 3).padStart(2, '0')}`;
       document.getElementById('startYearInput').value = calStart.year;
       document.getElementById('startMonthSelect').value = String(calStart.month);
       document.getElementById('startDayInput').value = String(calStart.day || 3);
+      document.getElementById('expDate').value = selectedDateKey;
 
       if (!localStorage.getItem(STORAGE_KEYS.splashSeen)) openSplash();
-      renderGreeting();
-      renderPromises();
-      renderCalendar();
-      renderCityTabs();
-      renderCityDetail();
-      renderRecords();
-      switchTab('prologue');
-      switchPrologueSub('greeting');
-      switchRecordsSub('ledger');
+      renderGreeting(); renderPromises(); renderCalendar(); renderCityTabs(); renderCityDetail(); renderRecords();
+      switchTab('prologue'); switchPrologueSub('greeting'); switchRecordsSub('ledger');
     }
     function logoutApp() {
-      localStorage.removeItem(STORAGE_KEYS.session);
-      currentMember = null;
-      selectedMemberId = null;
-      document.getElementById('appShell').classList.add('hidden');
-      document.getElementById('lockScreen').classList.remove('hidden');
-      backToStep1();
+      localStorage.removeItem(STORAGE_KEYS.session); currentMember = null; selectedMemberId = null;
+      document.getElementById('appShell').classList.add('hidden'); document.getElementById('lockScreen').classList.remove('hidden'); backToStep1();
     }
-    function openSplash() {
-      renderCoverAndFooter();
-      const el = document.getElementById('splashScreen');
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-    function dismissSplash() {
-      localStorage.setItem(STORAGE_KEYS.splashSeen, '1');
-      const el = document.getElementById('splashScreen');
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
+    function openSplash() { renderCoverAndFooter(); const el = document.getElementById('splashScreen'); el.classList.remove('hidden'); el.classList.add('flex'); }
+    function dismissSplash() { localStorage.setItem(STORAGE_KEYS.splashSeen, '1'); const el = document.getElementById('splashScreen'); el.classList.add('hidden'); el.classList.remove('flex'); }
 
     function switchTab(tab) {
       activeTab = tab;
       ['prologue', 'guidebook', 'records'].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`nav-${t}`).className = t === tab
-          ? 'py-2.5 rounded-2xl text-sm font-semibold theme-primary-bg text-white'
-          : 'py-2.5 rounded-2xl text-sm font-semibold bg-white border border-[#E5DBD0]';
+        document.getElementById(`nav-${t}`).className = t === tab ? 'py-2.5 rounded-2xl text-sm font-semibold theme-primary-bg text-white' : 'py-2.5 rounded-2xl text-sm font-semibold bg-white border border-[#E5DBD0]';
       });
     }
     function switchPrologueSub(sub) {
       prologueSub = sub;
       ['greeting', 'promise', 'calendar'].forEach((s) => {
         document.getElementById(`prologue-${s}`).classList.toggle('hidden', s !== sub);
-        document.getElementById(`sub-prologue-${s}`).className = s === sub
-          ? 'py-2 rounded-xl text-xs font-semibold theme-primary-bg text-white'
-          : 'py-2 rounded-xl text-xs font-semibold text-[#5C534C]';
+        document.getElementById(`sub-prologue-${s}`).className = s === sub ? 'py-2 rounded-xl text-xs font-semibold theme-primary-bg text-white' : 'py-2 rounded-xl text-xs font-semibold text-[#5C534C]';
       });
     }
     function switchRecordsSub(sub) {
       recordsSub = sub;
       ['ledger', 'diary', 'check', 'mission'].forEach((s) => {
         document.getElementById(`records-${s}`).classList.toggle('hidden', s !== sub);
-        document.getElementById(`sub-records-${s}`).className = s === sub
-          ? 'py-2 rounded-xl text-xs font-semibold theme-primary-bg text-white'
-          : 'py-2 rounded-xl text-xs font-semibold text-[#5C534C]';
+        document.getElementById(`sub-records-${s}`).className = s === sub ? 'py-2 rounded-xl text-xs font-semibold theme-primary-bg text-white' : 'py-2 rounded-xl text-xs font-semibold text-[#5C534C]';
       });
       if (sub === 'ledger') renderLedger();
       if (sub === 'diary') renderDiary();
       if (sub === 'mission') renderMissions();
     }
 
-    function renderGreeting() {
-      document.getElementById('greetingBody').textContent = loadJson(STORAGE_KEYS.greeting, DEFAULT_GREETING);
-    }
+    function renderGreeting() { document.getElementById('greetingBody').textContent = loadJson(STORAGE_KEYS.greeting, DEFAULT_GREETING); }
     function editGreetingText() {
       const cur = loadJson(STORAGE_KEYS.greeting, DEFAULT_GREETING);
-      const next = prompt('인사말 본문 수정:', cur);
-      if (next === null) return;
-      saveJson(STORAGE_KEYS.greeting, next.trim() || cur);
-      renderGreeting();
+      const next = prompt('인사말 본문 수정:', cur); if (next === null) return;
+      saveJson(STORAGE_KEYS.greeting, next.trim() || cur); renderGreeting();
     }
     function renderPromises() {
       const list = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES);
@@ -725,61 +662,23 @@
         <li class="flex items-center justify-between gap-2 rounded-2xl bg-[#FAF6F0] px-3.5 py-2.5">
           <span><b>${i + 1}.</b> ${p}</span>
           <button type="button" onclick="deletePromise(${i})" class="text-xs text-red-500 shrink-0">삭제</button>
-        </li>
-      `).join('');
+        </li>`).join('');
     }
-    function addPromise() {
-      const text = prompt('추가할 약속:');
-      if (!text || !text.trim()) return;
-      const list = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES);
-      list.push(text.trim());
-      saveJson(STORAGE_KEYS.promises, list);
-      renderPromises();
-    }
-    function deletePromise(i) {
-      const list = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES);
-      list.splice(i, 1);
-      saveJson(STORAGE_KEYS.promises, list);
-      renderPromises();
-    }
+    function addPromise() { const t = prompt('추가할 약속:'); if (!t || !t.trim()) return; const l = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES); l.push(t.trim()); saveJson(STORAGE_KEYS.promises, l); renderPromises(); }
+    function deletePromise(i) { const l = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES); l.splice(i, 1); saveJson(STORAGE_KEYS.promises, l); renderPromises(); }
 
-    function shiftCalMonth(delta) {
-      calMonth += delta;
-      if (calMonth < 0) { calMonth = 11; calYear--; }
-      if (calMonth > 11) { calMonth = 0; calYear++; }
-      renderCalendar();
-    }
+    function shiftCalMonth(delta) { calMonth += delta; if (calMonth < 0) { calMonth = 11; calYear--; } if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); }
     function applyCalendarStart() {
-      const y = Number(document.getElementById('startYearInput').value);
-      const m = Number(document.getElementById('startMonthSelect').value);
-      const d = Number(document.getElementById('startDayInput').value);
+      const y = Number(document.getElementById('startYearInput').value); const m = Number(document.getElementById('startMonthSelect').value); const d = Number(document.getElementById('startDayInput').value);
       if (!Number.isFinite(y) || y < 2020 || y > 2040) return;
       const safeDay = Math.min(31, Math.max(1, Number.isFinite(d) ? d : 1));
-      calYear = y; calMonth = m;
-      selectedDateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
-      saveJson(STORAGE_KEYS.calStart, { year: y, month: m, day: safeDay });
-      renderCalendar();
+      calYear = y; calMonth = m; selectedDateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+      saveJson(STORAGE_KEYS.calStart, { year: y, month: m, day: safeDay }); renderCalendar();
     }
-    function selectCalendarDate(key) { selectedDateKey = key; renderCalendar(); }
-    function setSelectedDateEmoji(emoji) {
-      if (!selectedDateKey) return;
-      const marks = loadJson(STORAGE_KEYS.calMarks, {});
-      marks[selectedDateKey] = emoji;
-      saveJson(STORAGE_KEYS.calMarks, marks);
-      renderCalendar();
-    }
-    function clearSelectedDateEmoji() {
-      if (!selectedDateKey) return;
-      const marks = loadJson(STORAGE_KEYS.calMarks, {});
-      delete marks[selectedDateKey];
-      saveJson(STORAGE_KEYS.calMarks, marks);
-      renderCalendar();
-    }
-    function customDateEmoji() {
-      const emoji = prompt('이 날짜에 넣을 이모지를 입력하세요:');
-      if (!emoji || !emoji.trim()) return;
-      setSelectedDateEmoji(emoji.trim().slice(0, 4));
-    }
+    function selectCalendarDate(key) { selectedDateKey = key; document.getElementById('expDate').value = key; renderCalendar(); }
+    function setSelectedDateEmoji(emoji) { if (!selectedDateKey) return; const m = loadJson(STORAGE_KEYS.calMarks, {}); m[selectedDateKey] = emoji; saveJson(STORAGE_KEYS.calMarks, m); renderCalendar(); }
+    function clearSelectedDateEmoji() { if (!selectedDateKey) return; const m = loadJson(STORAGE_KEYS.calMarks, {}); delete m[selectedDateKey]; saveJson(STORAGE_KEYS.calMarks, m); renderCalendar(); }
+    function customDateEmoji() { const e = prompt('이 날짜에 넣을 이모지를 입력하세요:'); if (!e || !e.trim()) return; setSelectedDateEmoji(e.trim().slice(0, 4)); }
     function renderCalendar() {
       const calStart = loadJson(STORAGE_KEYS.calStart, { year: 2028, month: 9, day: 3 });
       const marks = loadJson(STORAGE_KEYS.calMarks, {});
@@ -787,42 +686,42 @@
       document.getElementById('calTitle').textContent = `${calYear}년 ${calMonth + 1}월`;
       const firstDay = new Date(calYear, calMonth, 1).getDay();
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
+      const grid = document.getElementById('calendarGrid'); grid.innerHTML = '';
       for (let i = 0; i < firstDay; i++) grid.innerHTML += '<div class="py-2"></div>';
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isStart = calYear === calStart.year && calMonth === calStart.month && d === calStart.day;
         const isSelected = key === selectedDateKey;
         const emoji = marks[key] || '';
-        grid.innerHTML += `
-          <button type="button" onclick="selectCalendarDate('${key}')" class="py-1.5 rounded-xl border transition ${
-            isSelected ? 'theme-primary-bg text-white border-transparent font-bold'
-            : isStart ? 'bg-[#F9ECE7] border-[#C97A63] font-bold'
-            : 'bg-[#FAF6F0] border-transparent text-[#3A332E]'
-          }">
-            <div class="text-xs leading-tight">${d}</div>
-            <div class="text-[11px] leading-tight min-h-[14px]">${emoji}</div>
-          </button>`;
+        grid.innerHTML += `<button type="button" onclick="selectCalendarDate('${key}')" class="py-1.5 rounded-xl border transition ${isSelected ? 'theme-primary-bg text-white border-transparent font-bold' : isStart ? 'bg-[#F9ECE7] border-[#C97A63] font-bold' : 'bg-[#FAF6F0] border-transparent text-[#3A332E]'}"><div class="text-xs leading-tight">${d}</div><div class="text-[11px] leading-tight min-h-[14px]">${emoji}</div></button>`;
       }
-      const curEmoji = marks[selectedDateKey] || '없음';
-      document.getElementById('selectedDateLabel').textContent = `선택일: ${selectedDateKey} (이모지: ${curEmoji})`;
+      document.getElementById('selectedDateLabel').textContent = `선택일: ${selectedDateKey} (이모지: ${marks[selectedDateKey] || '없음'})`;
     }
 
+    // 가이드북 (DAY별 메모/예약 분리)
     function getCities() {
       const saved = loadJson(STORAGE_KEYS.cities, null);
-      if (!Array.isArray(saved) || !saved.length) {
-        saveJson(STORAGE_KEYS.cities, DEFAULT_CITIES);
-        return structuredClone(DEFAULT_CITIES);
-      }
-      return saved.map((c, i) => ({
-        ...c,
-        id: c.id || `city_${i}_${c.name}`,
-        themeIdx: typeof c.themeIdx === 'number' ? c.themeIdx % CITY_THEMES.length : i % CITY_THEMES.length,
-        bookings: Array.isArray(c.bookings) ? c.bookings : [],
-        shopping: Array.isArray(c.shopping) ? c.shopping : [],
-        days: Array.isArray(c.days) && c.days.length ? c.days : [{ label: 'DAY1', pins: [], rows: [] }]
-      }));
+      if (!Array.isArray(saved) || !saved.length) { saveJson(STORAGE_KEYS.cities, DEFAULT_CITIES); return structuredClone(DEFAULT_CITIES); }
+      return saved.map((c, i) => {
+        const legacyNote = c.note || '';
+        const legacyBookings = Array.isArray(c.bookings) ? c.bookings : [];
+        const days = Array.isArray(c.days) && c.days.length
+          ? c.days.map((d, di) => ({
+              label: d.label || `DAY${di + 1}`,
+              note: typeof d.note === 'string' ? d.note : (di === 0 ? legacyNote : ''),
+              bookings: Array.isArray(d.bookings) ? d.bookings : (di === 0 ? legacyBookings : []),
+              pins: Array.isArray(d.pins) ? d.pins : [],
+              rows: Array.isArray(d.rows) ? d.rows : []
+            }))
+          : [{ label: 'DAY1', note: legacyNote, bookings: legacyBookings, pins: [], rows: [] }];
+        return {
+          ...c,
+          id: c.id || `city_${i}_${c.name}`,
+          themeIdx: typeof c.themeIdx === 'number' ? c.themeIdx % CITY_THEMES.length : i % CITY_THEMES.length,
+          shopping: Array.isArray(c.shopping) ? c.shopping : [],
+          days
+        };
+      });
     }
     function applyCityTheme(themeIdx) {
       const t = CITY_THEMES[themeIdx % CITY_THEMES.length] || CITY_THEMES[0];
@@ -831,63 +730,31 @@
       document.documentElement.style.setProperty('--border', t.border);
     }
     function renderCityTabs() {
-      const cities = getCities();
-      if (activeCityIdx >= cities.length) activeCityIdx = 0;
-      const bar = document.getElementById('cityTabsBar');
-      bar.innerHTML = '';
+      const cities = getCities(); if (activeCityIdx >= cities.length) activeCityIdx = 0;
+      const bar = document.getElementById('cityTabsBar'); bar.innerHTML = '';
       cities.forEach((c, idx) => {
-        const t = CITY_THEMES[c.themeIdx % CITY_THEMES.length];
-        const active = idx === activeCityIdx;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = c.name;
+        const t = CITY_THEMES[c.themeIdx % CITY_THEMES.length]; const active = idx === activeCityIdx;
+        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = c.name;
         btn.className = 'shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition';
-        btn.style.backgroundColor = active ? t.primary : t.soft;
-        btn.style.color = active ? '#FFFFFF' : '#2E2926';
-        btn.style.borderColor = t.border;
+        btn.style.backgroundColor = active ? t.primary : t.soft; btn.style.color = active ? '#FFFFFF' : '#2E2926'; btn.style.borderColor = t.border;
         btn.onclick = () => { activeCityIdx = idx; activeDayIdx = 0; renderCityTabs(); renderCityDetail(); };
         bar.appendChild(btn);
       });
       applyCityTheme(cities[activeCityIdx].themeIdx);
     }
     function addCityTab() {
-      const name = prompt('추가할 도시 이름:');
-      if (!name || !name.trim()) return;
-      const cities = getCities();
-      const used = new Set(cities.map((c) => c.themeIdx));
-      let nextThemeIdx = CITY_THEMES.findIndex((_, i) => !used.has(i));
-      if (nextThemeIdx === -1) nextThemeIdx = cities.length % CITY_THEMES.length;
+      const name = prompt('추가할 도시 이름:'); if (!name || !name.trim()) return;
+      const cities = getCities(); const used = new Set(cities.map((c) => c.themeIdx));
+      let nextThemeIdx = CITY_THEMES.findIndex((_, i) => !used.has(i)); if (nextThemeIdx === -1) nextThemeIdx = cities.length % CITY_THEMES.length;
       const trimmed = name.trim();
-      cities.push({
-        id: `city_${Date.now()}`, name: trimmed, subtitle: trimmed.toUpperCase(), themeIdx: nextThemeIdx,
-        diff: '시차 입력', temp: '기온 입력', currency: 'EUR', note: '도시 메모를 입력하세요.',
-        bookings: [], shopping: [], days: [{ label: 'DAY1', pins: ['도착', '숙소'], rows: [] }]
-      });
-      saveJson(STORAGE_KEYS.cities, cities);
-      activeCityIdx = cities.length - 1; activeDayIdx = 0;
-      renderCityTabs(); renderCityDetail();
+      cities.push({ id: `city_${Date.now()}`, name: trimmed, subtitle: trimmed.toUpperCase(), themeIdx: nextThemeIdx, diff: '시차 입력', temp: '기온 입력', currency: 'EUR', shopping: [], days: [{ label: 'DAY1', note: '', bookings: [], pins: ['도착', '숙소'], rows: [] }] });
+      saveJson(STORAGE_KEYS.cities, cities); activeCityIdx = cities.length - 1; activeDayIdx = 0; renderCityTabs(); renderCityDetail();
     }
-    function cycleCurrentCityTheme() {
-      const cities = getCities();
-      cities[activeCityIdx].themeIdx = (cities[activeCityIdx].themeIdx + 1) % CITY_THEMES.length;
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityTabs(); renderCityDetail();
-    }
-    function deleteCurrentCity() {
-      const cities = getCities();
-      if (cities.length <= 1) { alert('최소 1개 도시는 남겨두어야 합니다.'); return; }
-      if (!confirm(`'${cities[activeCityIdx].name}' 도시를 삭제할까요?`)) return;
-      cities.splice(activeCityIdx, 1);
-      activeCityIdx = Math.max(0, activeCityIdx - 1); activeDayIdx = 0;
-      saveJson(STORAGE_KEYS.cities, cities);
-      renderCityTabs(); renderCityDetail();
-    }
+    function cycleCurrentCityTheme() { const c = getCities(); c[activeCityIdx].themeIdx = (c[activeCityIdx].themeIdx + 1) % CITY_THEMES.length; saveJson(STORAGE_KEYS.cities, c); renderCityTabs(); renderCityDetail(); }
+    function deleteCurrentCity() { const c = getCities(); if (c.length <= 1) { alert('최소 1개 도시는 남겨두어야 합니다.'); return; } if (!confirm(`'${c[activeCityIdx].name}' 도시를 삭제할까요?`)) return; c.splice(activeCityIdx, 1); activeCityIdx = Math.max(0, activeCityIdx - 1); activeDayIdx = 0; saveJson(STORAGE_KEYS.cities, c); renderCityTabs(); renderCityDetail(); }
     function renderCityDetail() {
-      const cities = getCities();
-      const city = cities[activeCityIdx];
-      const theme = CITY_THEMES[city.themeIdx % CITY_THEMES.length];
-      if (activeDayIdx >= city.days.length) activeDayIdx = 0;
-      const day = city.days[activeDayIdx];
+      const cities = getCities(); const city = cities[activeCityIdx]; const theme = CITY_THEMES[city.themeIdx % CITY_THEMES.length];
+      if (activeDayIdx >= city.days.length) activeDayIdx = 0; const day = city.days[activeDayIdx];
 
       document.getElementById('cityDetailCard').innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-2">
@@ -934,15 +801,15 @@
         </div>
         <div class="pt-4 border-t border-[#F0E8DF] space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold text-[#4D453F]">도시 메모 & 예약 정보 (숙소 · 투어 · 교통)</h3>
+            <h3 class="text-xs font-bold text-[#4D453F]">${day.label} 메모 & 예약 정보 (숙소 · 투어 · 교통)</h3>
             <div class="flex gap-2">
-              <button type="button" onclick="editCityNote()" class="text-xs underline text-[#5C534C]">메모수정</button>
-              <button type="button" onclick="addBooking()" class="text-xs font-semibold theme-primary-text">+ 예약추가</button>
+              <button type="button" onclick="editDayNote()" class="text-xs underline text-[#5C534C]">메모수정</button>
+              <button type="button" onclick="addDayBooking()" class="text-xs font-semibold theme-primary-text">+ 예약추가</button>
             </div>
           </div>
-          <p class="rounded-xl bg-[#FAF6F0] px-3 py-2 text-sm">${city.note}</p>
+          <p class="rounded-xl bg-[#FAF6F0] px-3 py-2 text-sm">${day.note || '이 날짜의 숙소/동선 메모를 남겨보세요.'}</p>
           <ul class="space-y-1 text-xs">
-            ${city.bookings.length ? city.bookings.map((b, i) => `<li class="flex items-center justify-between rounded-xl border border-[#EFE7DE] px-3 py-2"><span>• ${b}</span><button type="button" onclick="removeBooking(${i})" class="text-red-500">삭제</button></li>`).join('') : '<li class="text-[#8A7C72]">등록된 예약 정보가 없습니다.</li>'}
+            ${day.bookings.length ? day.bookings.map((b, i) => `<li class="flex items-center justify-between rounded-xl border border-[#EFE7DE] px-3 py-2"><span>• ${b}</span><button type="button" onclick="removeDayBooking(${i})" class="text-red-500">삭제</button></li>`).join('') : '<li class="text-[#8A7C72]">등록된 예약 정보가 없습니다.</li>'}
           </ul>
         </div>
         <div class="pt-4 border-t border-[#F0E8DF] space-y-2">
@@ -957,46 +824,43 @@
       `;
     }
     function selectDay(i) { activeDayIdx = i; renderCityDetail(); }
-    function addDay() { const c = getCities(); c[activeCityIdx].days.push({ label: `DAY${c[activeCityIdx].days.length + 1}`, pins: [], rows: [] }); saveJson(STORAGE_KEYS.cities, c); activeDayIdx = c[activeCityIdx].days.length - 1; renderCityDetail(); }
+    function addDay() { const c = getCities(); c[activeCityIdx].days.push({ label: `DAY${c[activeCityIdx].days.length + 1}`, note: '', bookings: [], pins: [], rows: [] }); saveJson(STORAGE_KEYS.cities, c); activeDayIdx = c[activeCityIdx].days.length - 1; renderCityDetail(); }
     function addPin() { const p = prompt('추가할 동선 핀:'); if (!p || !p.trim()) return; const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.push(p.trim()); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function removePin(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function addRow() { const time = prompt('시간:', '15:00'); if (time === null) return; const place = prompt('장소/활동:'); if (!place || !place.trim()) return; const memo = prompt('메모:', '') || ''; const c = getCities(); c[activeCityIdx].days[activeDayIdx].rows.push({ time: time.trim(), place: place.trim(), memo: memo.trim() }); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function editRow(i) { const c = getCities(); const r = c[activeCityIdx].days[activeDayIdx].rows[i]; if (!r) return; const time = prompt('시간 수정:', r.time); if (time === null) return; const place = prompt('장소 수정:', r.place); if (place === null) return; const memo = prompt('메모 수정:', r.memo || ''); if (memo === null) return; r.time = time.trim() || r.time; r.place = place.trim() || r.place; r.memo = memo.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function removeRow(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].rows.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
-    function editCityNote() { const c = getCities(); const next = prompt('도시 메모 수정:', c[activeCityIdx].note); if (next === null) return; c[activeCityIdx].note = next.trim() || c[activeCityIdx].note; saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
-    function addBooking() { const b = prompt('예약 정보:'); if (!b || !b.trim()) return; const c = getCities(); c[activeCityIdx].bookings.push(b.trim()); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
-    function removeBooking(i) { const c = getCities(); c[activeCityIdx].bookings.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function editDayNote() { const c = getCities(); const d = c[activeCityIdx].days[activeDayIdx]; const next = prompt(`${d.label} 메모 수정:`, d.note || ''); if (next === null) return; d.note = next.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function addDayBooking() { const b = prompt('예약 정보 (숙소·투어·교통):'); if (!b || !b.trim()) return; const c = getCities(); c[activeCityIdx].days[activeDayIdx].bookings.push(b.trim()); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
+    function removeDayBooking(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].bookings.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function addCityShopItem() { const s = prompt('추가할 쇼핑 항목:'); if (!s || !s.trim()) return; const c = getCities(); c[activeCityIdx].shopping.push({ id: Date.now(), text: s.trim(), done: false }); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function toggleCityShopItem(id) { const c = getCities(); c[activeCityIdx].shopping = c[activeCityIdx].shopping.map((x) => x.id === id ? { ...x, done: !x.done } : x); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function deleteCityShopItem(id) { const c = getCities(); c[activeCityIdx].shopping = c[activeCityIdx].shopping.filter((x) => x.id !== id); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
 
-    // 기록장 - 다중 화폐 가계부
+    // 기록장 - 가계부 (날짜 + 카테고리 컬러 + 통화별/날짜별 합계)
     function formatMoney(amount, currency) {
       const meta = CURRENCY_META[currency] || { symbol: '', decimals: 2 };
       const num = Number(amount) || 0;
-      const formatted = num.toLocaleString('ko-KR', {
-        minimumFractionDigits: meta.decimals,
-        maximumFractionDigits: meta.decimals
-      });
+      const formatted = num.toLocaleString('ko-KR', { minimumFractionDigits: meta.decimals, maximumFractionDigits: meta.decimals });
       return `${meta.symbol}${formatted}`;
     }
     function switchLedgerScope(scope) { ledgerScope = scope; renderLedger(); }
     function addExpense() {
+      const date = document.getElementById('expDate').value || selectedDateKey || '2028-10-03';
       const category = document.getElementById('expCategory').value;
       const title = document.getElementById('expTitle').value.trim();
       const amount = Number(document.getElementById('expAmount').value);
       const currency = document.getElementById('expCurrency').value;
       if (!title || !Number.isFinite(amount) || amount <= 0) return;
-      const entry = { id: Date.now(), by: currentMember?.name || '가족', category, title, amount, currency };
+
+      const entry = { id: Date.now(), date, by: currentMember?.name || '가족', category, title, amount, currency };
       if (ledgerScope === 'shared') {
         const list = loadJson(STORAGE_KEYS.sharedExpenses, []);
-        list.unshift(entry);
-        saveJson(STORAGE_KEYS.sharedExpenses, list);
+        list.unshift(entry); saveJson(STORAGE_KEYS.sharedExpenses, list);
       } else {
         const map = loadJson(STORAGE_KEYS.personalExpenses, {});
         const k = currentMember?.id || 'default';
-        map[k] = [entry, ...(map[k] || [])];
-        saveJson(STORAGE_KEYS.personalExpenses, map);
+        map[k] = [entry, ...(map[k] || [])]; saveJson(STORAGE_KEYS.personalExpenses, map);
       }
       document.getElementById('expTitle').value = '';
       document.getElementById('expAmount').value = '';
@@ -1008,8 +872,7 @@
       } else {
         const map = loadJson(STORAGE_KEYS.personalExpenses, {});
         const k = currentMember?.id || 'default';
-        map[k] = (map[k] || []).filter((x) => x.id !== id);
-        saveJson(STORAGE_KEYS.personalExpenses, map);
+        map[k] = (map[k] || []).filter((x) => x.id !== id); saveJson(STORAGE_KEYS.personalExpenses, map);
       }
       renderLedger();
     }
@@ -1018,53 +881,58 @@
       document.getElementById('ledger-scope-shared').className = isShared ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
       document.getElementById('ledger-scope-personal').className = !isShared ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
       const owner = currentMember?.name || '나';
-      document.getElementById('ledgerScopeHint').textContent = isShared
-        ? '가족 공용 가계부 (화폐별 합산)'
-        : `${owner}님 개인 가계부 (화폐별 합산)`;
-      const list = isShared
-        ? loadJson(STORAGE_KEYS.sharedExpenses, [])
-        : ((loadJson(STORAGE_KEYS.personalExpenses, {})[currentMember?.id || 'default']) || []);
+      document.getElementById('ledgerScopeHint').textContent = isShared ? '가족 공용 가계부 (날짜별·화폐별 합산)' : `${owner}님 개인 가계부 (날짜별·화폐별 합산)`;
+
+      const list = (isShared ? loadJson(STORAGE_KEYS.sharedExpenses, []) : ((loadJson(STORAGE_KEYS.personalExpenses, {})[currentMember?.id || 'default']) || []))
+        .slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
 
       const totals = {};
+      const byDate = {};
       list.forEach((x) => {
         const cur = x.currency || 'KRW';
+        const d = x.date || '날짜미상';
         totals[cur] = (totals[cur] || 0) + (Number(x.amount) || 0);
+        if (!byDate[d]) byDate[d] = {};
+        byDate[d][cur] = (byDate[d][cur] || 0) + (Number(x.amount) || 0);
       });
-      const keys = Object.keys(totals);
-      document.getElementById('expCurrencySummary').innerHTML = keys.length
-        ? keys.map((cur) => `<span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#E7DDD2]">${CURRENCY_META[cur]?.label || cur} (${cur}): ${formatMoney(totals[cur], cur)}</span>`).join('')
+
+      const curKeys = Object.keys(totals);
+      document.getElementById('expCurrencySummary').innerHTML = curKeys.length
+        ? curKeys.map((cur) => `<span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#E7DDD2]">총 ${CURRENCY_META[cur]?.label || cur}: ${formatMoney(totals[cur], cur)}</span>`).join('')
         : '<span class="text-xs text-[#8A7C72]">아직 기록된 내역이 없습니다.</span>';
+
+      const dateKeys = Object.keys(byDate);
+      document.getElementById('expDailySummary').innerHTML = dateKeys.map((d) => {
+        const parts = Object.entries(byDate[d]).map(([cur, amt]) => formatMoney(amt, cur)).join(' · ');
+        return `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-[#EAE1D7] text-[#5C534C]"><b>${d}</b>: ${parts}</span>`;
+      }).join('');
 
       document.getElementById('expenseList').innerHTML = list.map((x) => {
         const cur = x.currency || 'KRW';
-        return `<li class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2">
-          <span>
-            ${isShared && x.by ? `<b class="mr-1 text-xs theme-primary-text">${x.by}</b>` : ''}
-            <span class="text-xs px-1.5 py-0.5 rounded bg-white border border-[#E5DBD0] mr-1">${x.category || '기타'}</span>
-            ${x.title} — <b>${formatMoney(x.amount, cur)}</b>
+        const cat = x.category || '기타';
+        const st = CATEGORY_STYLE[cat] || CATEGORY_STYLE['기타'];
+        return `<li class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2 border border-[#EFE7DE]">
+          <span class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-[#6E645D]">${x.date || ''}</span>
+            ${isShared && x.by ? `<b class="text-xs theme-primary-text">${x.by}</b>` : ''}
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border" style="background:${st.bg};color:${st.text};border-color:${st.border}">${cat}</span>
+            <span>${x.title} — <b>${formatMoney(x.amount, cur)}</b></span>
           </span>
-          <button type="button" onclick="deleteExpense(${x.id})" class="text-xs text-red-500">삭제</button>
+          <button type="button" onclick="deleteExpense(${x.id})" class="text-xs text-red-500 shrink-0">삭제</button>
         </li>`;
       }).join('');
     }
 
+    // 일기 / 체크리스트 / 9칸 미션
     function getMemberDiaryDays() {
-      const map = loadJson(STORAGE_KEYS.diaryByMember, {});
-      const k = currentMember?.id || 'default';
-      if (!Array.isArray(map[k]) || !map[k].length) {
-        map[k] = [{ date: selectedDateKey || '2028-10-03', prompt: '', text: '', updatedAt: '' }];
-        saveJson(STORAGE_KEYS.diaryByMember, map);
-      }
-      if (!selectedDiaryDate || !map[k].some((d) => d.date === selectedDiaryDate)) {
-        selectedDiaryDate = map[k][0].date;
-      }
+      const map = loadJson(STORAGE_KEYS.diaryByMember, {}); const k = currentMember?.id || 'default';
+      if (!Array.isArray(map[k]) || !map[k].length) { map[k] = [{ date: selectedDateKey || '2028-10-03', prompt: '', text: '', updatedAt: '' }]; saveJson(STORAGE_KEYS.diaryByMember, map); }
+      if (!selectedDiaryDate || !map[k].some((d) => d.date === selectedDiaryDate)) selectedDiaryDate = map[k][0].date;
       return { map, k, days: map[k] };
     }
     function renderDiary() {
       const { days } = getMemberDiaryDays();
-      document.getElementById('diaryTabsBar').innerHTML = days.map((d) => `
-        <button type="button" onclick="selectDiaryDate('${d.date}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${d.date === selectedDiaryDate ? 'theme-primary-bg text-white' : 'bg-[#FAF6F0] text-[#5C534C]'}">${d.date}</button>
-      `).join('');
+      document.getElementById('diaryTabsBar').innerHTML = days.map((d) => `<button type="button" onclick="selectDiaryDate('${d.date}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${d.date === selectedDiaryDate ? 'theme-primary-bg text-white' : 'bg-[#FAF6F0] text-[#5C534C]'}">${d.date}</button>`).join('');
       const cur = days.find((d) => d.date === selectedDiaryDate) || days[0];
       activeDiaryPrompt = cur.prompt || '';
       document.getElementById('diaryPromptText').textContent = activeDiaryPrompt ? `선택 질문: ${activeDiaryPrompt}` : '선택 질문: 눌러서 뽑아보세요 (답하지 않아도 됩니다)';
@@ -1073,155 +941,51 @@
     }
     function selectDiaryDate(date) { selectedDiaryDate = date; renderDiary(); }
     function addDiaryDay() {
-      const date = prompt('일기 날짜 (예: 2028-10-04):', selectedDateKey || '2028-10-04');
-      if (!date || !date.trim()) return;
-      const clean = date.trim();
-      const { map, days } = getMemberDiaryDays();
-      if (!days.some((d) => d.date === clean)) {
-        days.push({ date: clean, prompt: '', text: '', updatedAt: '' });
-        saveJson(STORAGE_KEYS.diaryByMember, map);
-      }
-      selectedDiaryDate = clean;
-      renderDiary();
+      const date = prompt('일기 날짜 (예: 2028-10-04):', selectedDateKey || '2028-10-04'); if (!date || !date.trim()) return;
+      const clean = date.trim(); const { map, days } = getMemberDiaryDays();
+      if (!days.some((d) => d.date === clean)) { days.push({ date: clean, prompt: '', text: '', updatedAt: '' }); saveJson(STORAGE_KEYS.diaryByMember, map); }
+      selectedDiaryDate = clean; renderDiary();
     }
     function deleteCurrentDiaryDay() {
-      const { map, k, days } = getMemberDiaryDays();
-      if (days.length <= 1) { alert('최소 1개 날짜 탭은 남겨두어야 합니다.'); return; }
+      const { map, k, days } = getMemberDiaryDays(); if (days.length <= 1) { alert('최소 1개 날짜 탭은 남겨두어야 합니다.'); return; }
       if (!confirm(`${selectedDiaryDate} 일기를 삭제할까요?`)) return;
-      map[k] = days.filter((d) => d.date !== selectedDiaryDate);
-      selectedDiaryDate = map[k][0].date;
-      saveJson(STORAGE_KEYS.diaryByMember, map);
-      renderDiary();
+      map[k] = days.filter((d) => d.date !== selectedDiaryDate); selectedDiaryDate = map[k][0].date; saveJson(STORAGE_KEYS.diaryByMember, map); renderDiary();
     }
-    function pickRandomDiaryPrompt() {
-      activeDiaryPrompt = DIARY_PROMPTS[Math.floor(Math.random() * DIARY_PROMPTS.length)];
-      document.getElementById('diaryPromptText').textContent = `선택 질문: ${activeDiaryPrompt}`;
-    }
-    function clearDiaryPrompt() {
-      activeDiaryPrompt = '';
-      document.getElementById('diaryPromptText').textContent = '선택 질문: 눌러서 뽑아보세요 (답하지 않아도 됩니다)';
-    }
-    function saveDiary() {
-      const { map, days } = getMemberDiaryDays();
-      const cur = days.find((d) => d.date === selectedDiaryDate) || days[0];
-      const updatedAt = new Date().toLocaleString('ko-KR');
-      cur.prompt = activeDiaryPrompt;
-      cur.text = document.getElementById('diaryArea').value;
-      cur.updatedAt = updatedAt;
-      saveJson(STORAGE_KEYS.diaryByMember, map);
-      document.getElementById('diaryStatus').textContent = `저장됨: ${updatedAt}`;
-    }
+    function pickRandomDiaryPrompt() { activeDiaryPrompt = DIARY_PROMPTS[Math.floor(Math.random() * DIARY_PROMPTS.length)]; document.getElementById('diaryPromptText').textContent = `선택 질문: ${activeDiaryPrompt}`; }
+    function clearDiaryPrompt() { activeDiaryPrompt = ''; document.getElementById('diaryPromptText').textContent = '선택 질문: 눌러서 뽑아보세요 (답하지 않아도 됩니다)'; }
+    function saveDiary() { const { map, days } = getMemberDiaryDays(); const cur = days.find((d) => d.date === selectedDiaryDate) || days[0]; const updatedAt = new Date().toLocaleString('ko-KR'); cur.prompt = activeDiaryPrompt; cur.text = document.getElementById('diaryArea').value; cur.updatedAt = updatedAt; saveJson(STORAGE_KEYS.diaryByMember, map); document.getElementById('diaryStatus').textContent = `저장됨: ${updatedAt}`; }
 
-    function addCheckItem() {
-      const input = document.getElementById('checkInput');
-      const text = input.value.trim();
-      if (!text) return;
-      const list = loadJson(STORAGE_KEYS.check, []);
-      list.push({ id: Date.now(), text, done: false });
-      saveJson(STORAGE_KEYS.check, list);
-      input.value = '';
-      renderCheckList();
-    }
-    function toggleCheckItem(id) {
-      const list = loadJson(STORAGE_KEYS.check, []).map((x) => x.id === id ? { ...x, done: !x.done } : x);
-      saveJson(STORAGE_KEYS.check, list);
-      renderCheckList();
-    }
-    function deleteCheckItem(id) {
-      saveJson(STORAGE_KEYS.check, loadJson(STORAGE_KEYS.check, []).filter((x) => x.id !== id));
-      renderCheckList();
-    }
+    function addCheckItem() { const input = document.getElementById('checkInput'); const text = input.value.trim(); if (!text) return; const l = loadJson(STORAGE_KEYS.check, []); l.push({ id: Date.now(), text, done: false }); saveJson(STORAGE_KEYS.check, l); input.value = ''; renderCheckList(); }
+    function toggleCheckItem(id) { saveJson(STORAGE_KEYS.check, loadJson(STORAGE_KEYS.check, []).map((x) => x.id === id ? { ...x, done: !x.done } : x)); renderCheckList(); }
+    function deleteCheckItem(id) { saveJson(STORAGE_KEYS.check, loadJson(STORAGE_KEYS.check, []).filter((x) => x.id !== id)); renderCheckList(); }
     function renderCheckList() {
       const list = loadJson(STORAGE_KEYS.check, []);
-      document.getElementById('checkList').innerHTML = list.length ? list.map((x) => `
-        <li class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2">
-          <span onclick="toggleCheckItem(${x.id})" class="cursor-pointer flex-1 ${x.done ? 'line-through text-[#9B8F85]' : ''}">${x.done ? '☑' : '☐'} ${x.text}</span>
-          <button type="button" onclick="deleteCheckItem(${x.id})" class="text-xs text-red-500">삭제</button>
-        </li>
-      `).join('') : '<li class="text-xs text-[#8A7C72] py-2">등록된 준비물이 없습니다.</li>';
+      document.getElementById('checkList').innerHTML = list.length ? list.map((x) => `<li class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2"><span onclick="toggleCheckItem(${x.id})" class="cursor-pointer flex-1 ${x.done ? 'line-through text-[#9B8F85]' : ''}">${x.done ? '☑' : '☐'} ${x.text}</span><button type="button" onclick="deleteCheckItem(${x.id})" class="text-xs text-red-500">삭제</button></li>`).join('') : '<li class="text-xs text-[#8A7C72] py-2">등록된 준비물이 없습니다.</li>';
     }
 
-    // 기록장 - DAY별 단일 컬러 9칸 사진미션
     function getMissionDays() {
       let days = loadJson(STORAGE_KEYS.missions, null);
       if (!Array.isArray(days) || !days.length) {
-        days = [1, 2, 3].map((n, idx) => {
-          const theme = DAILY_COLOR_MISSIONS[idx % DAILY_COLOR_MISSIONS.length];
-          return { label: `DAY${n}`, colorName: theme.name, colorHex: theme.hex, cells: Array(9).fill(false) };
-        });
+        days = [1, 2, 3].map((n, idx) => { const t = DAILY_COLOR_MISSIONS[idx % DAILY_COLOR_MISSIONS.length]; return { label: `DAY${n}`, colorName: t.name, colorHex: t.hex, cells: Array(9).fill(false) }; });
         saveJson(STORAGE_KEYS.missions, days);
       }
-      if (activeMissionDayIdx >= days.length) activeMissionDayIdx = 0;
-      return days;
+      if (activeMissionDayIdx >= days.length) activeMissionDayIdx = 0; return days;
     }
-    function addMissionDay() {
-      const days = getMissionDays();
-      const idx = days.length;
-      const theme = DAILY_COLOR_MISSIONS[Math.floor(Math.random() * DAILY_COLOR_MISSIONS.length)];
-      days.push({ label: `DAY${idx + 1}`, colorName: theme.name, colorHex: theme.hex, cells: Array(9).fill(false) });
-      saveJson(STORAGE_KEYS.missions, days);
-      activeMissionDayIdx = days.length - 1;
-      renderMissions();
-    }
-    function deleteMissionDay() {
-      const days = getMissionDays();
-      if (days.length <= 1) { alert('최소 1일차는 남겨두어야 합니다.'); return; }
-      if (!confirm(`${days[activeMissionDayIdx].label} 컬러미션을 삭제할까요?`)) return;
-      days.splice(activeMissionDayIdx, 1);
-      activeMissionDayIdx = Math.max(0, activeMissionDayIdx - 1);
-      saveJson(STORAGE_KEYS.missions, days);
-      renderMissions();
-    }
-    function rerollMissionDayColor() {
-      const days = getMissionDays();
-      const cur = days[activeMissionDayIdx];
-      const candidates = DAILY_COLOR_MISSIONS.filter((c) => c.hex !== cur.colorHex);
-      const picked = candidates[Math.floor(Math.random() * candidates.length)] || DAILY_COLOR_MISSIONS[0];
-      cur.colorName = picked.name;
-      cur.colorHex = picked.hex;
-      saveJson(STORAGE_KEYS.missions, days);
-      renderMissions();
-    }
-    function toggleMissionCell(cellIdx) {
-      const days = getMissionDays();
-      const cur = days[activeMissionDayIdx];
-      cur.cells[cellIdx] = !cur.cells[cellIdx];
-      saveJson(STORAGE_KEYS.missions, days);
-      renderMissions();
-    }
+    function addMissionDay() { const days = getMissionDays(); const t = DAILY_COLOR_MISSIONS[Math.floor(Math.random() * DAILY_COLOR_MISSIONS.length)]; days.push({ label: `DAY${days.length + 1}`, colorName: t.name, colorHex: t.hex, cells: Array(9).fill(false) }); saveJson(STORAGE_KEYS.missions, days); activeMissionDayIdx = days.length - 1; renderMissions(); }
+    function deleteMissionDay() { const days = getMissionDays(); if (days.length <= 1) { alert('최소 1일차는 남겨두어야 합니다.'); return; } if (!confirm(`${days[activeMissionDayIdx].label} 컬러미션을 삭제할까요?`)) return; days.splice(activeMissionDayIdx, 1); activeMissionDayIdx = Math.max(0, activeMissionDayIdx - 1); saveJson(STORAGE_KEYS.missions, days); renderMissions(); }
+    function rerollMissionDayColor() { const days = getMissionDays(); const cur = days[activeMissionDayIdx]; const cand = DAILY_COLOR_MISSIONS.filter((c) => c.hex !== cur.colorHex); const picked = cand[Math.floor(Math.random() * cand.length)] || DAILY_COLOR_MISSIONS[0]; cur.colorName = picked.name; cur.colorHex = picked.hex; saveJson(STORAGE_KEYS.missions, days); renderMissions(); }
+    function toggleMissionCell(cellIdx) { const days = getMissionDays(); const cur = days[activeMissionDayIdx]; cur.cells[cellIdx] = !cur.cells[cellIdx]; saveJson(STORAGE_KEYS.missions, days); renderMissions(); }
     function renderMissions() {
       const days = getMissionDays();
-      document.getElementById('missionDayTabs').innerHTML = days.map((d, i) => `
-        <button type="button" onclick="activeMissionDayIdx=${i};renderMissions();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${i === activeMissionDayIdx ? 'theme-primary-bg text-white' : 'bg-[#FAF6F0] text-[#5C534C]'}">${d.label} · ${d.colorName}</button>
-      `).join('');
-
-      const cur = days[activeMissionDayIdx];
-      const doneCount = cur.cells.filter(Boolean).length;
+      document.getElementById('missionDayTabs').innerHTML = days.map((d, i) => `<button type="button" onclick="activeMissionDayIdx=${i};renderMissions();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${i === activeMissionDayIdx ? 'theme-primary-bg text-white' : 'bg-[#FAF6F0] text-[#5C534C]'}">${d.label} · ${d.colorName}</button>`).join('');
+      const cur = days[activeMissionDayIdx]; const doneCount = cur.cells.filter(Boolean).length;
       document.getElementById('missionDayBadge').textContent = `${cur.label} 미션 컬러: ${cur.colorName}`;
       document.getElementById('missionProgress').textContent = `${doneCount} / 9 완료`;
-
-      document.getElementById('photoMissionGrid').innerHTML = cur.cells.map((done, i) => `
-        <button type="button" onclick="toggleMissionCell(${i})" class="h-24 rounded-2xl p-2.5 flex flex-col justify-between text-left text-white shadow-sm border-2 ${done ? 'border-[#2E2926]' : 'border-white/50'}" style="background-color:${cur.colorHex}">
-          <span class="text-[11px] font-bold opacity-90">${cur.label} #${i + 1}</span>
-          <span class="text-xs font-bold">${done ? `✓ ${cur.colorName} 완료` : `${cur.colorName} 찍기`}</span>
-        </button>
-      `).join('');
+      document.getElementById('photoMissionGrid').innerHTML = cur.cells.map((done, i) => `<button type="button" onclick="toggleMissionCell(${i})" class="h-24 rounded-2xl p-2.5 flex flex-col justify-between text-left text-white shadow-sm border-2 ${done ? 'border-[#2E2926]' : 'border-white/50'}" style="background-color:${cur.colorHex}"><span class="text-[11px] font-bold opacity-90">${cur.label} #${i + 1}</span><span class="text-xs font-bold">${done ? `✓ ${cur.colorName} 완료` : `${cur.colorName} 찍기`}</span></button>`).join('');
     }
 
-    function renderRecords() {
-      renderLedger();
-      renderDiary();
-      renderCheckList();
-      renderMissions();
-    }
-
-    (function init() {
-      renderCoverAndFooter();
-      const session = loadJson(STORAGE_KEYS.session, null);
-      if (session && session.id && session.name) {
-        enterApp(session);
-      }
-    })();
+    function renderRecords() { renderLedger(); renderDiary(); renderCheckList(); renderMissions(); }
+    (function init() { renderCoverAndFooter(); const session = loadJson(STORAGE_KEYS.session, null); if (session && session.id && session.name) enterApp(session); })();
   </script>
 </body>
 </html>
