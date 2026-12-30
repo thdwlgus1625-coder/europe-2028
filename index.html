@@ -93,18 +93,19 @@
   <div id="appShell" class="hidden max-w-3xl mx-auto pb-24">
     <header class="sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur border-b border-[#EAE1D7] px-4 py-3 flex items-center justify-between gap-2">
       <div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <h1 class="text-base font-bold">2028 유럽 가을 여행</h1>
           <span id="currentUserBadge" class="text-[11px] px-2 py-0.5 rounded-full theme-soft-bg theme-primary-text font-semibold"></span>
           <span id="syncBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#EFE7DE] text-[#6E645D] font-medium">연결 중...</span>
         </div>
         <p id="calStartLabel" class="text-[11px] text-[#7A6F67]"></p>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="editMainTabNames()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">탭이름</button>
-        <button type="button" onclick="editCoverPhrases()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">문구수정</button>
-        <button type="button" onclick="openSplash()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">표지</button>
-        <button type="button" onclick="logoutApp()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">잠금</button>
+      <div class="flex items-center gap-1 flex-wrap justify-end">
+        <button type="button" onclick="openAiSettings()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-[#2E2926] text-white font-semibold">✨ AI설정</button>
+        <button type="button" onclick="editMainTabNames()" class="text-[11px] px-2 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">탭이름</button>
+        <button type="button" onclick="editCoverPhrases()" class="text-[11px] px-2 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">문구</button>
+        <button type="button" onclick="openSplash()" class="text-[11px] px-2 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">표지</button>
+        <button type="button" onclick="logoutApp()" class="text-[11px] px-2 py-1.5 rounded-xl bg-white border border-[#E2D7CC]">잠금</button>
       </div>
     </header>
 
@@ -195,17 +196,20 @@
           <button type="button" onclick="addCityTab()" class="text-xs px-3 py-2 rounded-xl theme-primary-bg text-white font-semibold">+ 도시 추가</button>
           <button type="button" onclick="cycleCurrentCityTheme()" class="text-xs px-3 py-2 rounded-xl bg-white border border-[#E2D7CC] font-semibold">색상 변경</button>
           <button type="button" onclick="deleteCurrentCity()" class="text-xs px-3 py-2 rounded-xl bg-white border border-red-200 text-red-600 font-semibold">현재 도시 삭제</button>
+          <button type="button" onclick="aiSummarizeCurrentDay()" class="text-xs px-3 py-2 rounded-xl bg-[#2E2926] text-white font-semibold">✨ 오늘 일정 AI 요약</button>
         </div>
+        <div id="aiDaySummaryBox" class="hidden rounded-2xl bg-[#FFF8F1] border border-[#E8C7BC] p-4 text-xs text-[#3A332E] leading-relaxed whitespace-pre-line"></div>
         <div id="cityDetailCard" class="rounded-3xl bg-white p-5 border theme-border shadow-sm space-y-5"></div>
       </section>
 
       <!-- 3. 기록장 -->
       <section id="tab-records" class="hidden space-y-4">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE1D7]">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE1D7]">
           <button type="button" id="sub-records-ledger" onclick="switchRecordsSub('ledger')" class="py-2 rounded-xl text-xs font-semibold">가계부</button>
           <button type="button" id="sub-records-diary" onclick="switchRecordsSub('diary')" class="py-2 rounded-xl text-xs font-semibold">오늘의 일기</button>
           <button type="button" id="sub-records-check" onclick="switchRecordsSub('check')" class="py-2 rounded-xl text-xs font-semibold">준비물 체크</button>
           <button type="button" id="sub-records-mission" onclick="switchRecordsSub('mission')" class="py-2 rounded-xl text-xs font-semibold">9칸 사진미션</button>
+          <button type="button" id="sub-records-ai" onclick="switchRecordsSub('ai')" class="py-2 rounded-xl text-xs font-semibold">✨ AI 비서</button>
         </div>
 
         <!-- 가계부 -->
@@ -217,6 +221,19 @@
               <button type="button" id="ledger-scope-personal" onclick="switchLedgerScope('personal')" class="px-3 py-1 rounded-lg text-xs font-semibold">개인 가계부</button>
             </div>
           </div>
+
+          <!-- 영수증 AI 스캔 바 -->
+          <div class="rounded-2xl bg-[#FFF8F1] border border-[#E8C7BC] p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-[#5C534C]">
+              <b>📷 영수증 AI 자동 입력</b> — 사진 올리면 날짜·항목·금액·통화를 자동으로 채워줘요.
+            </div>
+            <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-[#2E2926] text-white text-xs font-semibold">
+              영수증 스캔
+              <input id="receiptFileInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptScan(event)" />
+            </label>
+          </div>
+          <p id="receiptScanStatus" class="text-xs text-[#6E645D] hidden"></p>
+
           <p id="ledgerScopeHint" class="text-xs text-[#6E645D]"></p>
 
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
@@ -307,6 +324,18 @@
 
           <div id="photoMissionGrid" class="grid grid-cols-3 gap-2"></div>
         </div>
+
+        <!-- AI 여행 비서 -->
+        <div id="records-ai" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">✨ AI 여행 비서</h3>
+            <button type="button" onclick="openAiSettings()" class="text-xs px-2.5 py-1 rounded-lg bg-[#FAF6F0] border border-[#E2D7CC]">API 키 설정</button>
+          </div>
+          <p class="text-xs text-[#6E645D]">예: "뮌헨에서 비 오면 엄마랑 이모들이랑 가기 좋은 실내 코스 추천해줘", "해산물 안 먹는 메뉴로 오스트리아 식당 추천해줘"</p>
+          <textarea id="aiAskInput" rows="3" placeholder="궁금한 여행 질문을 입력하세요." class="w-full rounded-2xl border border-[#DDD2C7] p-3 text-sm"></textarea>
+          <button type="button" onclick="askAiAssistant()" class="w-full rounded-xl bg-[#2E2926] text-white text-sm font-semibold py-2.5">AI에게 물어보기</button>
+          <div id="aiAskResult" class="hidden rounded-2xl bg-[#FAF6F0] border border-[#E7DDD2] p-3.5 text-sm leading-relaxed whitespace-pre-line"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -387,6 +416,7 @@
 
   <script>
     const FAMILY_PASS = '281003';
+    const AI_KEY_STORAGE = 'eu2028_gemini_api_key';
     const STORAGE_KEYS = {
       session: 'eu2028_session_v3',
       splashSeen: 'eu2028_splash_seen_v3',
@@ -404,6 +434,117 @@
       diaryByMember: 'eu2028_diary_by_member_v2',
       missions: 'eu2028_missions_v4'
     };
+
+    // --- Gemini AI 헬퍼 (기기 localStorage 키 전용) ---
+    function getAiKey() {
+      return (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+    }
+    function openAiSettings() {
+      const cur = getAiKey();
+      const input = prompt(
+        '이 기기에만 저장할 Gemini API 키를 입력하세요.\n(비우고 확인을 누르면 저장된 키를 삭제합니다.)',
+        cur
+      );
+      if (input === null) return;
+      const clean = input.trim();
+      if (!clean) {
+        localStorage.removeItem(AI_KEY_STORAGE);
+        alert('저장된 API 키를 삭제했습니다.');
+      } else {
+        localStorage.setItem(AI_KEY_STORAGE, clean);
+        alert('API 키가 이 기기에 안전하게 저장되었습니다!');
+      }
+    }
+    async function callGemini(parts) {
+      const key = getAiKey();
+      if (!key) {
+        openAiSettings();
+        throw new Error('API 키를 먼저 입력해 주세요.');
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts }] })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`AI 응답 오류 (${res.status}): ${errText.slice(0, 120)}`);
+      }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '응답 내용이 비어 있습니다.';
+    }
+    async function handleReceiptScan(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('receiptScanStatus');
+      status.classList.remove('hidden');
+      status.textContent = '영수증을 분석하는 중입니다...';
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const promptText = `이 영수증 사진에서 가계부 정보를 추출해서 반드시 아래 JSON 형식으로만 답해줘 (설명 문구 없이 JSON만).
+{
+  "date": "YYYY-MM-DD (모르면 빈문자열)",
+  "category": "식비 | 주유비 | 숙소 | 교통/시티택스 | 쇼핑 | 기타 중 하나",
+  "title": "가게명 또는 대표 항목명(짧게 한국어/영문)",
+  "amount": 숫자만(총 결제 금액),
+  "currency": "KRW | EUR | CHF | HUF | NOK 중 하나"
+}`;
+        const raw = await callGemini([
+          { text: promptText },
+          { inlineData: { mimeType: file.type || 'image/jpeg', data: base64 } }
+        ]);
+        const jsonStr = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(jsonStr);
+        if (parsed.date) document.getElementById('expDate').value = parsed.date;
+        if (parsed.category) document.getElementById('expCategory').value = parsed.category;
+        if (parsed.title) document.getElementById('expTitle').value = parsed.title;
+        if (parsed.amount !== undefined && parsed.amount !== null) document.getElementById('expAmount').value = parsed.amount;
+        if (parsed.currency) document.getElementById('expCurrency').value = parsed.currency;
+        status.textContent = '분석 완료! 아래 입력칸 내용을 확인한 뒤 [기록 추가] 버튼을 눌러주세요.';
+      } catch (err) {
+        status.textContent = `영수증 스캔 실패: ${err.message}`;
+      } finally {
+        e.target.value = '';
+      }
+    }
+    async function aiSummarizeCurrentDay() {
+      const box = document.getElementById('aiDaySummaryBox');
+      box.classList.remove('hidden');
+      box.textContent = '오늘 일정을 정리하는 중입니다...';
+      try {
+        const cities = getCities();
+        const city = cities[activeCityIdx];
+        const day = city.days[activeDayIdx];
+        const text = `도시: ${city.name}, 날짜: ${day.label}\n메모: ${day.note || '없음'}\n동선 핀: ${(day.pins || []).join(' -> ')}\n예약: ${(day.bookings || []).join(', ')}\n일정: ${(day.rows || []).map((r) => `${r.time} ${r.place} (${r.memo || ''})`).join('\n')}`;
+        const reply = await callGemini([
+          { text: `다음 유럽 가족 여행 일정을 엄마·이모님들도 한눈에 보기 좋게 4~5줄로 핵심만 깔끔하게 요약해 줘. 이동 팁도 1줄 추가해 줘.\n\n${text}` }
+        ]);
+        box.textContent = reply;
+      } catch (err) {
+        box.textContent = `요약 실패: ${err.message}`;
+      }
+    }
+    async function askAiAssistant() {
+      const q = document.getElementById('aiAskInput').value.trim();
+      const box = document.getElementById('aiAskResult');
+      if (!q) return;
+      box.classList.remove('hidden');
+      box.textContent = '답변을 작성하는 중입니다...';
+      try {
+        const reply = await callGemini([
+          { text: `너는 2028년 10월 유럽 가족 여행(나, 엄마, 이모 2명)의 친절한 AI 여행 비서야. 간결하고 실용적으로 한국어로 답해줘.\n\n질문: ${q}` }
+        ]);
+        box.textContent = reply;
+      } catch (err) {
+        box.textContent = `질문 실패: ${err.message}`;
+      }
+    }
 
     const DEFAULT_COVER = {
       title: '천천히 걷고, 마음껏 머무는\n우리의 가장 아름다운 가을의 시작.',
@@ -728,7 +869,7 @@
     }
     function switchRecordsSub(sub) {
       recordsSub = sub;
-      ['ledger', 'diary', 'check', 'mission'].forEach((s) => {
+      ['ledger', 'diary', 'check', 'mission', 'ai'].forEach((s) => {
         document.getElementById(`records-${s}`).classList.toggle('hidden', s !== sub);
         document.getElementById(`sub-records-${s}`).className = s === sub ? 'py-2 rounded-xl text-xs font-semibold theme-primary-bg text-white' : 'py-2 rounded-xl text-xs font-semibold text-[#5C534C]';
       });
@@ -823,7 +964,7 @@
         const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = c.name;
         btn.className = 'shrink-0 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition';
         btn.style.backgroundColor = active ? t.primary : t.soft; btn.style.color = active ? '#FFFFFF' : '#2E2926'; btn.style.borderColor = t.border;
-        btn.onclick = () => { activeCityIdx = idx; activeDayIdx = 0; renderCityTabs(); renderCityDetail(); };
+        btn.onclick = () => { activeCityIdx = idx; activeDayIdx = 0; document.getElementById('aiDaySummaryBox').classList.add('hidden'); renderCityTabs(); renderCityDetail(); };
         bar.appendChild(btn);
       });
       applyCityTheme(cities[activeCityIdx].themeIdx);
@@ -909,7 +1050,7 @@
         </div>
       `;
     }
-    function selectDay(i) { activeDayIdx = i; renderCityDetail(); }
+    function selectDay(i) { activeDayIdx = i; document.getElementById('aiDaySummaryBox').classList.add('hidden'); renderCityDetail(); }
     function addDay() { const c = getCities(); c[activeCityIdx].days.push({ label: `DAY${c[activeCityIdx].days.length + 1}`, note: '', bookings: [], pins: [], rows: [] }); saveJson(STORAGE_KEYS.cities, c); activeDayIdx = c[activeCityIdx].days.length - 1; renderCityDetail(); }
     function addPin() { const p = prompt('추가할 동선 핀:'); if (!p || !p.trim()) return; const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.push(p.trim()); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function removePin(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
@@ -949,6 +1090,7 @@
       }
       document.getElementById('expTitle').value = '';
       document.getElementById('expAmount').value = '';
+      document.getElementById('receiptScanStatus').classList.add('hidden');
       renderLedger();
     }
     function deleteExpense(id) {
