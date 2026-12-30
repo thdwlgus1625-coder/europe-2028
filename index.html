@@ -144,7 +144,7 @@
           <ul id="promiseList" class="space-y-2 text-sm"></ul>
         </div>
 
-        <!-- 달력 (날짜 선택 + 이모지 메모 + 시작일 변경) -->
+        <!-- 달력 -->
         <div id="prologue-calendar" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -210,9 +210,9 @@
           <button type="button" id="sub-records-mission" onclick="switchRecordsSub('mission')" class="py-2 rounded-xl text-xs font-semibold">9칸 사진미션</button>
         </div>
 
-        <!-- 가계부 -->
+        <!-- 가계부 (다중 화폐 + 카테고리 + 공용/개인 분리) -->
         <div id="records-ledger" class="rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-4">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-base">여행 가계부</h3>
             <div class="flex gap-1 bg-[#FAF6F0] p-1 rounded-xl border border-[#E5DBD0]">
               <button type="button" id="ledger-scope-shared" onclick="switchLedgerScope('shared')" class="px-3 py-1 rounded-lg text-xs font-semibold">공용 가계부</button>
@@ -220,16 +220,33 @@
             </div>
           </div>
           <p id="ledgerScopeHint" class="text-xs text-[#6E645D]"></p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="expTitle" type="text" placeholder="항목명 (예: 저녁 식사)" class="rounded-xl border border-[#DDD2C7] px-3 py-2 text-sm" />
-            <input id="expAmount" type="number" placeholder="금액 (원)" class="rounded-xl border border-[#DDD2C7] px-3 py-2 text-sm" />
-            <button type="button" onclick="addExpense()" class="rounded-xl theme-primary-bg text-white text-sm font-semibold py-2">기록 추가</button>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <select id="expCategory" class="rounded-xl border border-[#DDD2C7] px-2.5 py-2 text-sm bg-white">
+              <option value="식비">식비</option>
+              <option value="주유비">주유비</option>
+              <option value="숙소">숙소</option>
+              <option value="교통/시티택스">교통/시티택스</option>
+              <option value="쇼핑">쇼핑</option>
+              <option value="기타">기타</option>
+            </select>
+            <input id="expTitle" type="text" placeholder="항목명 (예: 시티택스)" class="rounded-xl border border-[#DDD2C7] px-3 py-2 text-sm" />
+            <input id="expAmount" type="number" step="any" placeholder="금액" class="rounded-xl border border-[#DDD2C7] px-3 py-2 text-sm" />
+            <select id="expCurrency" class="rounded-xl border border-[#DDD2C7] px-2.5 py-2 text-sm bg-white">
+              <option value="KRW">KRW (한국)</option>
+              <option value="EUR">EUR (독·오·이)</option>
+              <option value="CHF">CHF (스위스)</option>
+              <option value="HUF">HUF (헝가리)</option>
+              <option value="NOK">NOK (노르웨이)</option>
+            </select>
+            <button type="button" onclick="addExpense()" class="col-span-2 sm:col-span-1 rounded-xl theme-primary-bg text-white text-sm font-semibold py-2">기록 추가</button>
           </div>
-          <p id="expSummary" class="text-xs font-semibold text-[#2E2926] bg-[#FAF6F0] rounded-xl px-3 py-2"></p>
+
+          <div id="expCurrencySummary" class="flex flex-wrap gap-1.5"></div>
           <ul id="expenseList" class="space-y-1.5 text-sm"></ul>
         </div>
 
-        <!-- 오늘의 일기 (날짜별 탭 + 선택적 랜덤 질문) -->
+        <!-- 오늘의 일기 -->
         <div id="records-diary" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-base">오늘의 일기</h3>
@@ -265,17 +282,26 @@
           <ul id="checkList" class="space-y-1.5 text-sm"></ul>
         </div>
 
-        <!-- 9칸 컬러사진 미션 (랜덤 컬러 매칭 + 1색 선택) -->
+        <!-- 9칸 컬러사진 미션 (DAY별 단일 컬러 9칸) -->
         <div id="records-mission" class="hidden rounded-3xl bg-white p-5 border border-[#EAE1D7] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-base">9칸 컬러사진 미션</h3>
-            <div class="flex items-center gap-2">
-              <span id="missionProgress" class="text-xs font-semibold theme-primary-text"></span>
-              <button type="button" onclick="rerollMissionColors()" class="text-xs px-2.5 py-1 rounded-xl bg-[#FAF6F0] border border-[#DDD2C7] font-semibold">랜덤 재매칭</button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="addMissionDay()" class="text-xs px-2.5 py-1.5 rounded-xl theme-primary-bg text-white font-semibold">+ DAY 추가</button>
+              <button type="button" onclick="deleteMissionDay()" class="text-xs px-2.5 py-1.5 rounded-xl bg-white border border-red-200 text-red-600 font-semibold">삭제</button>
             </div>
           </div>
-          <p class="text-xs text-[#7A6F67]">원하는 색을 고르거나 칸을 눌러 컬러를 찍어 저장하세요.</p>
-          <div id="colorPickerBar" class="flex flex-wrap gap-1.5"></div>
+
+          <div id="missionDayTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <div class="rounded-2xl bg-[#FAF6F0] border border-[#E7DDD2] p-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span id="missionDayBadge" class="text-xs font-bold"></span>
+              <span id="missionProgress" class="ml-2 text-xs font-semibold theme-primary-text"></span>
+            </div>
+            <button type="button" onclick="rerollMissionDayColor()" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-[#DDD2C7] font-semibold">랜덤 컬러 뽑기</button>
+          </div>
+
           <div id="photoMissionGrid" class="grid grid-cols-3 gap-2"></div>
         </div>
       </section>
@@ -295,11 +321,11 @@
       calStart: 'eu2028_cal_start_v3',
       calMarks: 'eu2028_cal_marks_v1',
       cities: 'eu2028_cities_v4',
-      sharedExpenses: 'eu2028_exp_shared_v2',
-      personalExpenses: 'eu2028_exp_personal_v2',
+      sharedExpenses: 'eu2028_exp_shared_v3',
+      personalExpenses: 'eu2028_exp_personal_v3',
       check: 'eu2028_check_v3',
       diaryByMember: 'eu2028_diary_by_member_v2',
-      missions: 'eu2028_missions_v3'
+      missions: 'eu2028_missions_v4'
     };
 
     const DEFAULT_COVER = {
@@ -343,9 +369,23 @@
       '함께 웃었던 에피소드 한 줄을 남겨보세요.'
     ];
 
-    const MISSION_COLORS = [
-      '#D97757', '#E5A93C', '#6B8E6E', '#5B7C99', '#A86472',
-      '#8D6E63', '#7C7296', '#4D8B82', '#C48B5A', '#5C473E'
+    const CURRENCY_META = {
+      KRW: { label: '원화', symbol: '₩', decimals: 0 },
+      EUR: { label: '유로', symbol: '€', decimals: 2 },
+      CHF: { label: '프랑', symbol: 'CHF ', decimals: 2 },
+      HUF: { label: '포린트', symbol: 'Ft ', decimals: 0 },
+      NOK: { label: '크로네', symbol: 'NOK ', decimals: 2 }
+    };
+
+    const DAILY_COLOR_MISSIONS = [
+      { name: '레드', hex: '#D9534F' },
+      { name: '테라코타', hex: '#C97A63' },
+      { name: '머스타드', hex: '#D4A017' },
+      { name: '올리브그린', hex: '#6E7D5B' },
+      { name: '알프스블루', hex: '#4F7C8A' },
+      { name: '인디고', hex: '#3F5D7D' },
+      { name: '버건디', hex: '#7A4958' },
+      { name: '라벤더', hex: '#7C7296' }
     ];
 
     const CITY_THEMES = [
@@ -420,12 +460,12 @@
     let ledgerScope = 'shared';
     let activeCityIdx = 0;
     let activeDayIdx = 0;
+    let activeMissionDayIdx = 0;
     let calYear = 2028;
     let calMonth = 9;
     let selectedDateKey = '2028-10-03';
     let selectedDiaryDate = '';
     let activeDiaryPrompt = '';
-    let selectedMissionColor = MISSION_COLORS[0];
 
     function loadJson(key, fallback) {
       try {
@@ -439,7 +479,6 @@
       localStorage.setItem(key, JSON.stringify(val));
     }
 
-    // 표지 & 공통 문구
     function getCover() {
       return loadJson(STORAGE_KEYS.cover, DEFAULT_COVER);
     }
@@ -462,7 +501,6 @@
       renderCoverAndFooter();
     }
 
-    // 큰 탭 이름
     function getTabNames() {
       return loadJson(STORAGE_KEYS.tabNames, { prologue: '프롤로그', guidebook: '가이드북', records: '기록장' });
     }
@@ -485,7 +523,6 @@
       renderMainTabLabels();
     }
 
-    // 로그인
     function getMembers() {
       const list = loadJson(STORAGE_KEYS.members, null);
       if (!Array.isArray(list) || !list.length) {
@@ -669,9 +706,9 @@
       });
       if (sub === 'ledger') renderLedger();
       if (sub === 'diary') renderDiary();
+      if (sub === 'mission') renderMissions();
     }
 
-    // 프롤로그
     function renderGreeting() {
       document.getElementById('greetingBody').textContent = loadJson(STORAGE_KEYS.greeting, DEFAULT_GREETING);
     }
@@ -706,7 +743,6 @@
       renderPromises();
     }
 
-    // 달력 + 날짜 선택 + 이모지
     function shiftCalMonth(delta) {
       calMonth += delta;
       if (calMonth < 0) { calMonth = 11; calYear--; }
@@ -724,10 +760,7 @@
       saveJson(STORAGE_KEYS.calStart, { year: y, month: m, day: safeDay });
       renderCalendar();
     }
-    function selectCalendarDate(key) {
-      selectedDateKey = key;
-      renderCalendar();
-    }
+    function selectCalendarDate(key) { selectedDateKey = key; renderCalendar(); }
     function setSelectedDateEmoji(emoji) {
       if (!selectedDateKey) return;
       const marks = loadJson(STORAGE_KEYS.calMarks, {});
@@ -776,7 +809,6 @@
       document.getElementById('selectedDateLabel').textContent = `선택일: ${selectedDateKey} (이모지: ${curEmoji})`;
     }
 
-    // 가이드북
     function getCities() {
       const saved = loadJson(STORAGE_KEYS.cities, null);
       if (!Array.isArray(saved) || !saved.length) {
@@ -938,23 +970,36 @@
     function toggleCityShopItem(id) { const c = getCities(); c[activeCityIdx].shopping = c[activeCityIdx].shopping.map((x) => x.id === id ? { ...x, done: !x.done } : x); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function deleteCityShopItem(id) { const c = getCities(); c[activeCityIdx].shopping = c[activeCityIdx].shopping.filter((x) => x.id !== id); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
 
-    // 기록장 - 가계부
+    // 기록장 - 다중 화폐 가계부
+    function formatMoney(amount, currency) {
+      const meta = CURRENCY_META[currency] || { symbol: '', decimals: 2 };
+      const num = Number(amount) || 0;
+      const formatted = num.toLocaleString('ko-KR', {
+        minimumFractionDigits: meta.decimals,
+        maximumFractionDigits: meta.decimals
+      });
+      return `${meta.symbol}${formatted}`;
+    }
     function switchLedgerScope(scope) { ledgerScope = scope; renderLedger(); }
     function addExpense() {
+      const category = document.getElementById('expCategory').value;
       const title = document.getElementById('expTitle').value.trim();
       const amount = Number(document.getElementById('expAmount').value);
+      const currency = document.getElementById('expCurrency').value;
       if (!title || !Number.isFinite(amount) || amount <= 0) return;
+      const entry = { id: Date.now(), by: currentMember?.name || '가족', category, title, amount, currency };
       if (ledgerScope === 'shared') {
         const list = loadJson(STORAGE_KEYS.sharedExpenses, []);
-        list.unshift({ id: Date.now(), by: currentMember?.name || '가족', title, amount });
+        list.unshift(entry);
         saveJson(STORAGE_KEYS.sharedExpenses, list);
       } else {
         const map = loadJson(STORAGE_KEYS.personalExpenses, {});
         const k = currentMember?.id || 'default';
-        map[k] = [{ id: Date.now(), title, amount }, ...(map[k] || [])];
+        map[k] = [entry, ...(map[k] || [])];
         saveJson(STORAGE_KEYS.personalExpenses, map);
       }
-      document.getElementById('expTitle').value = ''; document.getElementById('expAmount').value = '';
+      document.getElementById('expTitle').value = '';
+      document.getElementById('expAmount').value = '';
       renderLedger();
     }
     function deleteExpense(id) {
@@ -973,14 +1018,36 @@
       document.getElementById('ledger-scope-shared').className = isShared ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
       document.getElementById('ledger-scope-personal').className = !isShared ? 'px-3 py-1 rounded-lg text-xs font-semibold theme-primary-bg text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#5C534C]';
       const owner = currentMember?.name || '나';
-      document.getElementById('ledgerScopeHint').textContent = isShared ? '가족 모두가 함께 보고 기록하는 공용 가계부입니다.' : `${owner}님 PIN으로 로그인했을 때만 보이는 개인 가계부입니다.`;
-      const list = isShared ? loadJson(STORAGE_KEYS.sharedExpenses, []) : ((loadJson(STORAGE_KEYS.personalExpenses, {})[currentMember?.id || 'default']) || []);
-      const total = list.reduce((s, x) => s + x.amount, 0);
-      document.getElementById('expSummary').textContent = `${isShared ? '공용' : `${owner}님 개인`} 합계: ${total.toLocaleString()}원 (${list.length}건)`;
-      document.getElementById('expenseList').innerHTML = list.length ? list.map((x) => `<li class="flex items-center justify-between rounded-xl bg-[#FAF6F0] px-3 py-2"><span>${isShared && x.by ? `<b class="mr-1.5 text-xs theme-primary-text">${x.by}</b>` : ''}${x.title} — ${x.amount.toLocaleString()}원</span><button type="button" onclick="deleteExpense(${x.id})" class="text-xs text-red-500">삭제</button></li>`).join('') : '<li class="text-xs text-[#8A7C72] py-2">아직 기록된 내역이 없습니다.</li>';
+      document.getElementById('ledgerScopeHint').textContent = isShared
+        ? '가족 공용 가계부 (화폐별 합산)'
+        : `${owner}님 개인 가계부 (화폐별 합산)`;
+      const list = isShared
+        ? loadJson(STORAGE_KEYS.sharedExpenses, [])
+        : ((loadJson(STORAGE_KEYS.personalExpenses, {})[currentMember?.id || 'default']) || []);
+
+      const totals = {};
+      list.forEach((x) => {
+        const cur = x.currency || 'KRW';
+        totals[cur] = (totals[cur] || 0) + (Number(x.amount) || 0);
+      });
+      const keys = Object.keys(totals);
+      document.getElementById('expCurrencySummary').innerHTML = keys.length
+        ? keys.map((cur) => `<span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#E7DDD2]">${CURRENCY_META[cur]?.label || cur} (${cur}): ${formatMoney(totals[cur], cur)}</span>`).join('')
+        : '<span class="text-xs text-[#8A7C72]">아직 기록된 내역이 없습니다.</span>';
+
+      document.getElementById('expenseList').innerHTML = list.map((x) => {
+        const cur = x.currency || 'KRW';
+        return `<li class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2">
+          <span>
+            ${isShared && x.by ? `<b class="mr-1 text-xs theme-primary-text">${x.by}</b>` : ''}
+            <span class="text-xs px-1.5 py-0.5 rounded bg-white border border-[#E5DBD0] mr-1">${x.category || '기타'}</span>
+            ${x.title} — <b>${formatMoney(x.amount, cur)}</b>
+          </span>
+          <button type="button" onclick="deleteExpense(${x.id})" class="text-xs text-red-500">삭제</button>
+        </li>`;
+      }).join('');
     }
 
-    // 기록장 - 날짜별 일기
     function getMemberDiaryDays() {
       const map = loadJson(STORAGE_KEYS.diaryByMember, {});
       const k = currentMember?.id || 'default';
@@ -1009,7 +1076,7 @@
       const date = prompt('일기 날짜 (예: 2028-10-04):', selectedDateKey || '2028-10-04');
       if (!date || !date.trim()) return;
       const clean = date.trim();
-      const { map, k, days } = getMemberDiaryDays();
+      const { map, days } = getMemberDiaryDays();
       if (!days.some((d) => d.date === clean)) {
         days.push({ date: clean, prompt: '', text: '', updatedAt: '' });
         saveJson(STORAGE_KEYS.diaryByMember, map);
@@ -1045,7 +1112,6 @@
       document.getElementById('diaryStatus').textContent = `저장됨: ${updatedAt}`;
     }
 
-    // 기록장 - 체크리스트 (삭제 버튼 포함)
     function addCheckItem() {
       const input = document.getElementById('checkInput');
       const text = input.value.trim();
@@ -1075,54 +1141,69 @@
       `).join('') : '<li class="text-xs text-[#8A7C72] py-2">등록된 준비물이 없습니다.</li>';
     }
 
-    // 기록장 - 9칸 컬러사진 미션 (랜덤 컬러 매칭 + 1색 선택)
-    function getMissionCells() {
-      const saved = loadJson(STORAGE_KEYS.missions, null);
-      if (Array.isArray(saved) && saved.length === 9) return saved;
-      const fresh = Array.from({ length: 9 }, () => ({
-        color: MISSION_COLORS[Math.floor(Math.random() * MISSION_COLORS.length)],
-        done: false
-      }));
-      saveJson(STORAGE_KEYS.missions, fresh);
-      return fresh;
+    // 기록장 - DAY별 단일 컬러 9칸 사진미션
+    function getMissionDays() {
+      let days = loadJson(STORAGE_KEYS.missions, null);
+      if (!Array.isArray(days) || !days.length) {
+        days = [1, 2, 3].map((n, idx) => {
+          const theme = DAILY_COLOR_MISSIONS[idx % DAILY_COLOR_MISSIONS.length];
+          return { label: `DAY${n}`, colorName: theme.name, colorHex: theme.hex, cells: Array(9).fill(false) };
+        });
+        saveJson(STORAGE_KEYS.missions, days);
+      }
+      if (activeMissionDayIdx >= days.length) activeMissionDayIdx = 0;
+      return days;
     }
-    function rerollMissionColors() {
-      const cells = getMissionCells().map((c) => ({
-        ...c,
-        color: MISSION_COLORS[Math.floor(Math.random() * MISSION_COLORS.length)]
-      }));
-      saveJson(STORAGE_KEYS.missions, cells);
+    function addMissionDay() {
+      const days = getMissionDays();
+      const idx = days.length;
+      const theme = DAILY_COLOR_MISSIONS[Math.floor(Math.random() * DAILY_COLOR_MISSIONS.length)];
+      days.push({ label: `DAY${idx + 1}`, colorName: theme.name, colorHex: theme.hex, cells: Array(9).fill(false) });
+      saveJson(STORAGE_KEYS.missions, days);
+      activeMissionDayIdx = days.length - 1;
       renderMissions();
     }
-    function renderColorPicker() {
-      document.getElementById('colorPickerBar').innerHTML = MISSION_COLORS.map((hex) => `
-        <button type="button" onclick="selectMissionColor('${hex}')" class="w-7 h-7 rounded-full border-2 ${selectedMissionColor === hex ? 'border-[#2E2926] scale-110' : 'border-white'}" style="background-color:${hex}" title="${hex}"></button>
-      `).join('');
+    function deleteMissionDay() {
+      const days = getMissionDays();
+      if (days.length <= 1) { alert('최소 1일차는 남겨두어야 합니다.'); return; }
+      if (!confirm(`${days[activeMissionDayIdx].label} 컬러미션을 삭제할까요?`)) return;
+      days.splice(activeMissionDayIdx, 1);
+      activeMissionDayIdx = Math.max(0, activeMissionDayIdx - 1);
+      saveJson(STORAGE_KEYS.missions, days);
+      renderMissions();
     }
-    function selectMissionColor(hex) {
-      selectedMissionColor = hex;
-      renderColorPicker();
+    function rerollMissionDayColor() {
+      const days = getMissionDays();
+      const cur = days[activeMissionDayIdx];
+      const candidates = DAILY_COLOR_MISSIONS.filter((c) => c.hex !== cur.colorHex);
+      const picked = candidates[Math.floor(Math.random() * candidates.length)] || DAILY_COLOR_MISSIONS[0];
+      cur.colorName = picked.name;
+      cur.colorHex = picked.hex;
+      saveJson(STORAGE_KEYS.missions, days);
+      renderMissions();
     }
-    function applyColorToMissionCell(i) {
-      const cells = getMissionCells();
-      if (cells[i].color === selectedMissionColor && cells[i].done) {
-        cells[i].done = false;
-      } else {
-        cells[i].color = selectedMissionColor;
-        cells[i].done = true;
-      }
-      saveJson(STORAGE_KEYS.missions, cells);
+    function toggleMissionCell(cellIdx) {
+      const days = getMissionDays();
+      const cur = days[activeMissionDayIdx];
+      cur.cells[cellIdx] = !cur.cells[cellIdx];
+      saveJson(STORAGE_KEYS.missions, days);
       renderMissions();
     }
     function renderMissions() {
-      renderColorPicker();
-      const cells = getMissionCells();
-      const doneCount = cells.filter((c) => c.done).length;
+      const days = getMissionDays();
+      document.getElementById('missionDayTabs').innerHTML = days.map((d, i) => `
+        <button type="button" onclick="activeMissionDayIdx=${i};renderMissions();" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${i === activeMissionDayIdx ? 'theme-primary-bg text-white' : 'bg-[#FAF6F0] text-[#5C534C]'}">${d.label} · ${d.colorName}</button>
+      `).join('');
+
+      const cur = days[activeMissionDayIdx];
+      const doneCount = cur.cells.filter(Boolean).length;
+      document.getElementById('missionDayBadge').textContent = `${cur.label} 미션 컬러: ${cur.colorName}`;
       document.getElementById('missionProgress').textContent = `${doneCount} / 9 완료`;
-      document.getElementById('photoMissionGrid').innerHTML = cells.map((c, i) => `
-        <button type="button" onclick="applyColorToMissionCell(${i})" class="h-24 rounded-2xl p-2.5 flex flex-col justify-between text-left text-white shadow-sm border-2 ${c.done ? 'border-[#2E2926]' : 'border-transparent'}" style="background-color:${c.color}">
-          <span class="text-[11px] font-bold opacity-90">#${i + 1}</span>
-          <span class="text-xs font-bold">${c.done ? '✓ 컬러 완료' : '눌러서 찍기'}</span>
+
+      document.getElementById('photoMissionGrid').innerHTML = cur.cells.map((done, i) => `
+        <button type="button" onclick="toggleMissionCell(${i})" class="h-24 rounded-2xl p-2.5 flex flex-col justify-between text-left text-white shadow-sm border-2 ${done ? 'border-[#2E2926]' : 'border-white/50'}" style="background-color:${cur.colorHex}">
+          <span class="text-[11px] font-bold opacity-90">${cur.label} #${i + 1}</span>
+          <span class="text-xs font-bold">${done ? `✓ ${cur.colorName} 완료` : `${cur.colorName} 찍기`}</span>
         </button>
       `).join('');
     }
