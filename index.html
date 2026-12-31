@@ -970,24 +970,64 @@
       if (!Array.isArray(pins) || !pins.length) {
         return '<p class="text-xs text-[#7A6F67]">핀을 추가해 동선을 보세요.</p>';
       }
+      const perRow = 4;
+      const rows = [];
+      for (let i = 0; i < pins.length; i += perRow) {
+        const chunk = pins.slice(i, i + perRow).map((name, idx) => ({ name, origIdx: i + idx }));
+        const isReversed = Math.floor(i / perRow) % 2 === 1;
+        rows.push({
+          items: isReversed ? chunk.reverse() : chunk,
+          isReversed,
+          hasNext: i + perRow < pins.length
+        });
+      }
+
       return `
-        <div class="flex flex-wrap items-center gap-1.5 select-none">
-          ${pins.map((name, i) => `
-            <span
-              draggable="true"
-              ondragstart="dragPinIdx=${i}"
-              ondragover="event.preventDefault()"
-              ondrop="dropPin(${i})"
-              ontouchstart="startPinLongPress(${i})"
-              ontouchend="cancelPinLongPress()"
-              ontouchmove="cancelPinLongPress()"
-              class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-white border theme-border font-medium text-[#2E2926] cursor-grab active:cursor-grabbing"
-            >
-              <button type="button" onclick="editPin(${i})" class="hover:underline">${name}</button>
-              <button type="button" onclick="removePin(${i})" class="text-[#9C8E82] hover:text-red-500 font-bold leading-none">×</button>
-            </span>
-            ${i < pins.length - 1 ? '<span class="text-xs theme-primary-text opacity-70">→</span>' : ''}
-          `).join('')}
+        <div class="space-y-1 select-none">
+          ${rows.map((row) => {
+            const cells = row.items.map((item, idx) => {
+              const showLine = idx < row.items.length - 1;
+              return `
+                <div class="flex items-start flex-1 min-w-0">
+                  <div
+                    draggable="true"
+                    ondragstart="dragPinIdx=${item.origIdx}"
+                    ondragover="event.preventDefault()"
+                    ondrop="dropPin(${item.origIdx})"
+                    ontouchstart="startPinLongPress(${item.origIdx})"
+                    ontouchend="cancelPinLongPress()"
+                    ontouchmove="cancelPinLongPress()"
+                    class="flex flex-col items-center w-full cursor-grab active:cursor-grabbing group"
+                  >
+                    <div class="flex items-center w-full">
+                      <div class="flex-1 ${idx > 0 ? 'border-t border-dashed theme-border' : ''}"></div>
+                      <button type="button" onclick="editPin(${item.origIdx})" title="클릭 수정 · 꾹 눌러 순서이동" class="text-sm leading-none px-0.5 theme-primary-text">📍</button>
+                      <div class="flex-1 ${showLine ? 'border-t border-dashed theme-border' : ''}"></div>
+                    </div>
+                    <div class="mt-1 flex items-center gap-0.5 max-w-full">
+                      <button type="button" onclick="editPin(${item.origIdx})" class="text-[10px] leading-tight text-[#3A332E] truncate hover:underline">${item.name}</button>
+                      <button type="button" onclick="removePin(${item.origIdx})" class="text-[10px] text-[#9C8E82] hover:text-red-500 leading-none">×</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            const padCount = perRow - row.items.length;
+            const pads = padCount > 0
+              ? (row.isReversed
+                  ? Array(padCount).fill('<div class="flex-1 min-w-0"></div>').join('') + cells
+                  : cells + Array(padCount).fill('<div class="flex-1 min-w-0"></div>').join(''))
+              : cells;
+
+            const connector = row.hasNext
+              ? `<div class="flex ${row.isReversed ? 'justify-start pl-[11%]' : 'justify-end pr-[11%]'}">
+                   <div class="h-3 border-r border-dashed theme-border"></div>
+                 </div>`
+              : '';
+
+            return `<div class="flex items-start">${pads}</div>${connector}`;
+          }).join('')}
         </div>
       `;
     }
