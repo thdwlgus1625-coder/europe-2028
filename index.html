@@ -167,7 +167,7 @@
           <div class="grid grid-cols-7 text-center text-xs font-semibold text-[#8A7C72]">
             <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
           </div>
-          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-sm"></div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 w-full text-center text-sm"></div>
 
           <div class="rounded-2xl bg-[#FAF6F0] border border-[#E7DDD2] p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
@@ -538,11 +538,9 @@
 우리의 가을.
 
 우리는 관광객이 아닌 여행자가 되어,
-서로에게 시간을 선물하며
-행복을 한아름 담아 돌아가겠습니다.
+서로에게 시간을 선물하며 행복을 한아름 담아 돌아가겠습니다.
 발맞춰 걸으며 같은 풍경을 바라보고,
-스쳐 가는 순간들을 마음속에
-오래 새기는 여행이 되기를 바랍니다.
+스쳐 가는 순간들을 마음속에 오래 새기는 여행이 되기를 바랍니다.
 
 이번 여행이 각자의 마음속에
 오래도록 빛나는 가을이 되기를 바라며,
@@ -552,13 +550,13 @@
       '오늘이 가장 젊은 날임을 기억하기.',
       '눈앞의 풍경을 서두르지 않고 바라보기.',
       '길을 잃어도 순간을 즐기기.',
-      '조금 힘들 땐 서로에게 먼저\n괜찮냐고 물어보기.',
-      '예쁜 순간은 사진으로 남기고,\n더 예쁜 순간은 눈에 담기.',
-      '맛있는 것은 함께 나누고,\n처음 보는 풍경에는 감탄하기.',
-      '계획대로 되지 않아도\n그것 또한 우리의 여행임을 기억하기.',
+      '조금 힘들 땐 서로에게 먼저 괜찮냐고 물어보기.',
+      '예쁜 순간은 사진으로 남기고, 더 예쁜 순간은 눈에 담기.',
+      '맛있는 것은 함께 나누고, 처음 보는 풍경에는 감탄하기.',
+      '계획대로 되지 않아도 그것 또한 우리의 여행임을 기억하기.',
       '서로의 속도를 존중하기.',
       '많이 웃고, 많이 이야기하기.',
-      '그리고 무엇보다 모두 건강하게,\n행복하게 돌아오기.'
+      '그리고 무엇보다 모두 건강하게, 행복하게 돌아오기.'
     ];
 
     const DIARY_PROMPTS = [
@@ -630,8 +628,8 @@
         diff: '한국보다 -7시간', temp: '6~14°C', currency: 'EUR',
         shopping: [{ id: 1, text: '슈퍼마켓 린도르 초콜릿', done: false }],
         days: [
-          { label: 'DAY1', note: '공항 근처 숙소 · 첫 산책', bookings: ['항공 도착 터미널 확인'], pins: ['공항', '호텔 체크인', '마리엔플라츠'], rows: [{ time: '14:00~15:30', place: '마리엔플라츠', memo: '첫 산책' }] },
-          { label: 'DAY2', note: '구시가지 · 마켓 간식', bookings: ['레지덴츠 입장권 확인'], pins: ['프라우엔교회', '빅투알리엔', '레지덴츠'], rows: [{ time: '10:00~12:00', place: '빅투알리엔마르크트', memo: '점심 간식' }] }
+          { label: 'DAY1', note: '공항 근처 숙소 · 첫 산책', bookings: ['항공 도착 터미널 확인'], pins: ['공항', '호텔 체크인', '마리엔플라츠'], rows: [{ time: '14:00', place: '마리엔플라츠', memo: '첫 산책' }] },
+          { label: 'DAY2', note: '구시가지 · 마켓 간식', bookings: ['레지덴츠 입장권 확인'], pins: ['프라우엔교회', '빅투알리엔', '레지덴츠'], rows: [{ time: '10:00', place: '빅투알리엔마르크트', memo: '점심 간식' }] }
         ]
       },
       {
@@ -639,7 +637,7 @@
         diff: '한국보다 -7시간', temp: '5~13°C', currency: 'EUR',
         shopping: [],
         days: [
-          { label: 'DAY1', note: '역 도보 이동 · 숙소 체크인', bookings: ['뮌헨→인스부르크 기차 좌석'], pins: ['역 도착', '숙소', '올드타운'], rows: [{ time: '10:30~12:00', place: '올드타운 산책', memo: '기차 하차 후 도보' }] }
+          { label: 'DAY1', note: '역 도보 이동 · 숙소 체크인', bookings: ['뮌헨→인스부르크 기차 좌석'], pins: ['역 도착', '숙소', '올드타운'], rows: [{ time: '10:30', place: '올드타운 산책', memo: '기차 하차 후 도보' }] }
         ]
       },
       {
@@ -869,7 +867,10 @@
       const list = loadJson(STORAGE_KEYS.promises, DEFAULT_PROMISES);
       document.getElementById('promiseList').innerHTML = list.map((p, i) => `
         <li class="flex items-start justify-between gap-2 rounded-2xl bg-[#FAF6F0] px-3.5 py-2.5">
-          <span class="whitespace-pre-line leading-relaxed"><b>${i + 1}.</b> ${p}</span>
+          <div class="flex items-start gap-1.5 flex-1 min-w-0">
+            <span class="font-bold shrink-0">${i + 1}.</span>
+            <span class="whitespace-pre-line leading-relaxed flex-1">${p}</span>
+          </div>
           <button type="button" onclick="deletePromise(${i})" class="text-xs text-red-500 shrink-0 pt-0.5">삭제</button>
         </li>`).join('');
     }
@@ -902,7 +903,7 @@
         const isStart = calYear === calStart.year && calMonth === calStart.month && d === calStart.day;
         const isSelected = key === selectedDateKey;
         const emoji = marks[key] || '';
-        grid.innerHTML += `<button type="button" onclick="selectCalendarDate('${key}')" class="py-1.5 rounded-xl border transition ${isSelected ? 'theme-primary-bg text-white border-transparent font-bold' : isStart ? 'bg-[#F9ECE7] border-[#C97A63] font-bold' : 'bg-[#FAF6F0] border-transparent text-[#3A332E]'}"><div class="text-xs leading-tight">${d}</div><div class="text-[11px] leading-tight min-h-[14px]">${emoji}</div></button>`;
+        grid.innerHTML += `<button type="button" onclick="selectCalendarDate('${key}')" class="w-full min-h-[48px] py-1.5 rounded-xl border transition flex flex-col items-center justify-center ${isSelected ? 'theme-primary-bg text-white border-transparent font-bold' : isStart ? 'bg-[#F9ECE7] border-[#C97A63] font-bold' : 'bg-[#FAF6F0] border-transparent text-[#3A332E]'}"><div class="text-xs leading-tight">${d}</div><div class="text-[11px] leading-tight min-h-[14px]">${emoji}</div></button>`;
       }
       document.getElementById('selectedDateLabel').textContent = `선택일: ${selectedDateKey} (이모지: ${marks[selectedDateKey] || '없음'})`;
     }
@@ -961,72 +962,23 @@
     function cycleCurrentCityTheme() { const c = getCities(); c[activeCityIdx].themeIdx = (c[activeCityIdx].themeIdx + 1) % CITY_THEMES.length; saveJson(STORAGE_KEYS.cities, c); renderCityTabs(); renderCityDetail(); }
     function deleteCurrentCity() { const c = getCities(); if (c.length <= 1) { alert('최소 1개 도시는 남겨두어야 합니다.'); return; } if (!confirm(`'${c[activeCityIdx].name}' 도시를 삭제할까요?`)) return; c.splice(activeCityIdx, 1); activeCityIdx = Math.max(0, activeCityIdx - 1); activeDayIdx = 0; saveJson(STORAGE_KEYS.cities, c); renderCityTabs(); renderCityDetail(); }
 
-    function getPinIcon(text) {
-      if (/공항|비행/.test(text)) return '✈️';
-      if (/역|기차|중앙역|트램/.test(text)) return '🚆';
-      if (/호텔|숙소|체크인|에어비앤비/.test(text)) return '🏨';
-      if (/교회|성당|키르헤|대성당/.test(text)) return '⛪';
-      if (/궁전|궁|성|레지덴츠|시청/.test(text)) return '🏰';
-      if (/시장|마켓|빅투알리엔|쇼핑/.test(text)) return '🛍️';
-      if (/정원|공원|호수|숲/.test(text)) return '🌿';
-      if (/카페|커피|휴식|차/.test(text)) return '☕';
-      if (/식당|점심|저녁|식사|맛집|맥주/.test(text)) return '🍽️';
-      if (/야경|노을|전망/.test(text)) return '🌙';
-      if (/광장|올드타운|구시가지|거리/.test(text)) return '📍';
-      return '📌';
-    }
-
-    function renderZigzagPins(pins) {
+    function renderPins(pins) {
       if (!Array.isArray(pins) || !pins.length) {
         return '<p class="text-xs text-[#7A6F67]">핀을 추가해 동선을 보세요.</p>';
       }
-      const perRow = 3;
-      const rows = [];
-      for (let i = 0; i < pins.length; i += perRow) {
-        const chunk = pins.slice(i, i + perRow).map((name, idx) => ({ name, origIdx: i + idx }));
-        const isReversed = Math.floor(i / perRow) % 2 === 1;
-        rows.push({ chunk: isReversed ? chunk.reverse() : chunk, isReversed, hasNextRow: i + perRow < pins.length });
-      }
-      return rows.map((row) => {
-        const cols = row.chunk.map((item, cIdx) => {
-          const isLastInChunk = cIdx === row.chunk.length - 1;
-          const arrowChar = row.isReversed ? '←' : '→';
-          const showArrow = !isLastInChunk;
-          const canLeft = item.origIdx > 0;
-          const canRight = item.origIdx < pins.length - 1;
-          return `
-            <div class="flex items-start justify-center flex-1 min-w-0 relative">
-              <div class="flex flex-col items-center gap-1 max-w-full">
-                <div class="relative">
-                  <button type="button" onclick="editPin(${item.origIdx})" title="클릭해서 이름 수정" class="w-11 h-11 rounded-full bg-white border-2 theme-border shadow-sm flex items-center justify-center text-lg">
-                    <span>${getPinIcon(item.name)}</span>
-                  </button>
-                  <span class="absolute -top-1 -left-1 w-4 h-4 rounded-full theme-primary-bg text-white text-[9px] font-bold flex items-center justify-center">${item.origIdx + 1}</span>
-                  <button type="button" onclick="removePin(${item.origIdx})" title="삭제" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#2E2926] text-white text-[9px] font-bold flex items-center justify-center">×</button>
-                </div>
-                <span onclick="editPin(${item.origIdx})" class="cursor-pointer text-[11px] font-semibold text-[#2E2926] leading-tight text-center break-keep px-0.5">${item.name}</span>
-                <div class="flex items-center gap-1">
-                  <button type="button" onclick="movePin(${item.origIdx}, -1)" ${canLeft ? '' : 'disabled'} class="text-[9px] px-1 rounded bg-white border border-[#E2D7CC] ${canLeft ? 'text-[#5C534C]' : 'opacity-30'}">◀</button>
-                  <button type="button" onclick="movePin(${item.origIdx}, 1)" ${canRight ? '' : 'disabled'} class="text-[9px] px-1 rounded bg-white border border-[#E2D7CC] ${canRight ? 'text-[#5C534C]' : 'opacity-30'}">▶</button>
-                </div>
-              </div>
-              ${showArrow ? `<span class="text-xs font-bold theme-primary-text opacity-70 mt-3.5 mx-1 shrink-0">${arrowChar}</span>` : ''}
-            </div>
-          `;
-        }).join('');
-        const emptyCount = perRow - row.chunk.length;
-        const empties = row.isReversed
-          ? Array(emptyCount).fill('<div class="flex-1 min-w-0"></div>').join('') + cols
-          : cols + Array(emptyCount).fill('<div class="flex-1 min-w-0"></div>').join('');
-        const downConnector = row.hasNextRow
-          ? `<div class="grid grid-cols-3 text-center my-0.5">
-               <div class="text-xs font-bold theme-primary-text opacity-70">${row.isReversed ? '↓' : ''}</div>
-               <div></div>
-               <div class="text-xs font-bold theme-primary-text opacity-70">${!row.isReversed ? '↓' : ''}</div>
-             </div>`
-          : '';
-        return `<div class="flex items-start justify-between">${empties}</div>${downConnector}`;
-      }).join('');
+      return `
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${pins.map((name, i) => `
+            <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-full bg-white border theme-border font-medium text-[#2E2926]">
+              <button type="button" onclick="movePin(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="text-[10px] ${i === 0 ? 'opacity-25' : 'text-[#7A6F67]'}">◀</button>
+              <button type="button" onclick="editPin(${i})" class="hover:underline">${i + 1}. ${name}</button>
+              <button type="button" onclick="movePin(${i}, 1)" ${i === pins.length - 1 ? 'disabled' : ''} class="text-[10px] ${i === pins.length - 1 ? 'opacity-25' : 'text-[#7A6F67]'}">▶</button>
+              <button type="button" onclick="removePin(${i})" class="text-[#9C8E82] hover:text-red-500 font-bold ml-0.5">×</button>
+            </span>
+            ${i < pins.length - 1 ? '<span class="text-xs theme-primary-text opacity-70">→</span>' : ''}
+          `).join('')}
+        </div>
+      `;
     }
 
     function renderCityDetail() {
@@ -1049,40 +1001,29 @@
             ${city.days.map((d, i) => `<button type="button" onclick="selectDay(${i})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold ${i === activeDayIdx ? 'theme-primary-bg text-white' : 'bg-[#F5EFE8]'}">${d.label}</button>`).join('')}
             <button type="button" onclick="addDay()" class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs border border-dashed border-[#C7B9AC]">+ DAY</button>
           </div>
-          <div class="rounded-2xl theme-soft-bg p-3.5 space-y-3">
+          <div class="rounded-2xl theme-soft-bg p-3.5 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold theme-primary-text">간단 동선 핀 (${day.label})</span>
               <button type="button" onclick="addPin()" class="text-xs font-semibold theme-primary-text">+ 핀 추가</button>
             </div>
-            ${renderZigzagPins(day.pins)}
+            ${renderPins(day.pins)}
           </div>
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-[#4D453F]">상세 일정 타임테이블 (${day.label})</span>
               <button type="button" onclick="addRow()" class="text-xs font-semibold theme-primary-text">+ 일정 추가</button>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-1.5">
               ${day.rows.length ? day.rows.map((r, i) => `
-                <div class="flex items-start justify-between gap-2 rounded-2xl bg-[#FAF6F0] px-3.5 py-3 border border-[#EFE7DE]">
-                  <div class="space-y-1 min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-xs font-bold theme-primary-text bg-white border theme-border px-2 py-0.5 rounded-lg whitespace-nowrap">${r.time || ''}</span>
-                      <span class="text-sm font-bold text-[#2E2926]">${r.place || ''}</span>
-                    </div>
-                    ${r.memo ? `<p class="text-xs text-[#6E645D] leading-relaxed pl-0.5">${r.memo}</p>` : ''}
+                <div class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2 text-sm">
+                  <div class="min-w-0"><b>${r.time}</b> ${r.place} <span class="text-xs text-[#7A6F67]">${r.memo || ''}</span></div>
+                  <div class="flex items-center gap-1.5 shrink-0 text-xs">
+                    <button type="button" onclick="moveRow(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="px-1 rounded bg-white border border-[#E2D7CC] ${i === 0 ? 'opacity-30' : 'text-[#5C534C]'}">▲</button>
+                    <button type="button" onclick="moveRow(${i}, 1)" ${i === day.rows.length - 1 ? 'disabled' : ''} class="px-1 rounded bg-white border border-[#E2D7CC] ${i === day.rows.length - 1 ? 'opacity-30' : 'text-[#5C534C]'}">▼</button>
+                    <button type="button" onclick="editRow(${i})" class="text-[#5C534C] underline">수정</button>
+                    <button type="button" onclick="removeRow(${i})" class="text-red-500">삭제</button>
                   </div>
-                  <div class="flex flex-col items-end gap-1.5 shrink-0 text-xs">
-                    <div class="flex items-center gap-1">
-                      <button type="button" onclick="moveRow(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-white border border-[#E2D7CC] ${i === 0 ? 'opacity-30' : 'text-[#5C534C]'}">▲</button>
-                      <button type="button" onclick="moveRow(${i}, 1)" ${i === day.rows.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-white border border-[#E2D7CC] ${i === day.rows.length - 1 ? 'opacity-30' : 'text-[#5C534C]'}">▼</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <button type="button" onclick="editRow(${i})" class="text-[#5C534C] underline">수정</button>
-                      <button type="button" onclick="removeRow(${i})" class="text-red-500">삭제</button>
-                    </div>
-                  </div>
-                </div>
-              `).join('') : '<p class="text-xs text-[#8A7C72]">등록된 상세 일정이 없습니다.</p>'}
+                </div>`).join('') : '<p class="text-xs text-[#8A7C72]">등록된 상세 일정이 없습니다.</p>'}
             </div>
           </div>
         </div>
@@ -1114,60 +1055,33 @@
     function addDay() { const c = getCities(); c[activeCityIdx].days.push({ label: `DAY${c[activeCityIdx].days.length + 1}`, note: '', bookings: [], pins: [], rows: [] }); saveJson(STORAGE_KEYS.cities, c); activeDayIdx = c[activeCityIdx].days.length - 1; renderCityDetail(); }
     function addPin() { const p = prompt('추가할 동선 핀:'); if (!p || !p.trim()) return; const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.push(p.trim()); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function editPin(i) {
-      const c = getCities();
-      const pins = c[activeCityIdx].days[activeDayIdx].pins;
-      if (!pins[i]) return;
-      const next = prompt('동선 핀 이름 수정:', pins[i]);
-      if (next === null || !next.trim()) return;
-      pins[i] = next.trim();
-      saveJson(STORAGE_KEYS.cities, c);
-      renderCityDetail();
+      const c = getCities(); const pins = c[activeCityIdx].days[activeDayIdx].pins; if (!pins[i]) return;
+      const next = prompt('동선 핀 이름 수정:', pins[i]); if (next === null || !next.trim()) return;
+      pins[i] = next.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
     }
     function movePin(i, delta) {
-      const c = getCities();
-      const pins = c[activeCityIdx].days[activeDayIdx].pins;
-      const target = i + delta;
+      const c = getCities(); const pins = c[activeCityIdx].days[activeDayIdx].pins; const target = i + delta;
       if (target < 0 || target >= pins.length) return;
-      [pins[i], pins[target]] = [pins[target], pins[i]];
-      saveJson(STORAGE_KEYS.cities, c);
-      renderCityDetail();
+      [pins[i], pins[target]] = [pins[target], pins[i]]; saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
     }
     function removePin(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function addRow() {
-      const time = prompt('시간 (예: 11:00~12:30):', '11:00~12:30');
-      if (time === null) return;
-      const place = prompt('장소/활동 (예: 빅투알리엔마켓):');
-      if (!place || !place.trim()) return;
-      const memo = prompt('내용/이동 메모 (예: 도보 10분 · 점심식사):', '') || '';
-      const c = getCities();
-      c[activeCityIdx].days[activeDayIdx].rows.push({ time: time.trim(), place: place.trim(), memo: memo.trim() });
-      saveJson(STORAGE_KEYS.cities, c);
-      renderCityDetail();
+      const time = prompt('시간 (예: 10:30):'); if (!time || !time.trim()) return;
+      const place = prompt('장소/활동:'); if (!place || !place.trim()) return;
+      const memo = prompt('메모 (선택):', '') || '';
+      const c = getCities(); c[activeCityIdx].days[activeDayIdx].rows.push({ time: time.trim(), place: place.trim(), memo: memo.trim() }); saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
     }
     function editRow(i) {
-      const c = getCities();
-      const r = c[activeCityIdx].days[activeDayIdx].rows[i];
-      if (!r) return;
-      const time = prompt('시간 수정 (예: 11:00~12:30):', r.time);
-      if (time === null) return;
-      const place = prompt('장소/활동 수정:', r.place);
-      if (place === null) return;
-      const memo = prompt('내용/이동 메모 수정:', r.memo || '');
-      if (memo === null) return;
-      r.time = time.trim() || r.time;
-      r.place = place.trim() || r.place;
-      r.memo = memo.trim();
-      saveJson(STORAGE_KEYS.cities, c);
-      renderCityDetail();
+      const c = getCities(); const r = c[activeCityIdx].days[activeDayIdx].rows[i]; if (!r) return;
+      const time = prompt('시간 수정:', r.time); if (time === null) return;
+      const place = prompt('장소/활동 수정:', r.place); if (place === null) return;
+      const memo = prompt('메모 수정:', r.memo || ''); if (memo === null) return;
+      r.time = time.trim() || r.time; r.place = place.trim() || r.place; r.memo = memo.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
     }
     function moveRow(i, delta) {
-      const c = getCities();
-      const rows = c[activeCityIdx].days[activeDayIdx].rows;
-      const target = i + delta;
+      const c = getCities(); const rows = c[activeCityIdx].days[activeDayIdx].rows; const target = i + delta;
       if (target < 0 || target >= rows.length) return;
-      [rows[i], rows[target]] = [rows[target], rows[i]];
-      saveJson(STORAGE_KEYS.cities, c);
-      renderCityDetail();
+      [rows[i], rows[target]] = [rows[target], rows[i]]; saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
     }
     function removeRow(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].rows.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function editDayNote() { const c = getCities(); const d = c[activeCityIdx].days[activeDayIdx]; const next = prompt(`${d.label} 메모 수정:`, d.note || ''); if (next === null) return; d.note = next.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
