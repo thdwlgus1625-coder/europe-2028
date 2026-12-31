@@ -669,6 +669,10 @@
     let selectedDiaryDate = '';
     let activeDiaryPrompt = '';
 
+    let dragPinIdx = null;
+    let pinLongPressTimer = null;
+    let rowLongPressTimer = null;
+
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -967,18 +971,92 @@
         return '<p class="text-xs text-[#7A6F67]">핀을 추가해 동선을 보세요.</p>';
       }
       return `
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5 select-none">
           ${pins.map((name, i) => `
-            <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-full bg-white border theme-border font-medium text-[#2E2926]">
-              <button type="button" onclick="movePin(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="text-[10px] ${i === 0 ? 'opacity-25' : 'text-[#7A6F67]'}">◀</button>
-              <button type="button" onclick="editPin(${i})" class="hover:underline">${i + 1}. ${name}</button>
-              <button type="button" onclick="movePin(${i}, 1)" ${i === pins.length - 1 ? 'disabled' : ''} class="text-[10px] ${i === pins.length - 1 ? 'opacity-25' : 'text-[#7A6F67]'}">▶</button>
-              <button type="button" onclick="removePin(${i})" class="text-[#9C8E82] hover:text-red-500 font-bold ml-0.5">×</button>
+            <span
+              draggable="true"
+              ondragstart="dragPinIdx=${i}"
+              ondragover="event.preventDefault()"
+              ondrop="dropPin(${i})"
+              ontouchstart="startPinLongPress(${i})"
+              ontouchend="cancelPinLongPress()"
+              ontouchmove="cancelPinLongPress()"
+              class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-white border theme-border font-medium text-[#2E2926] cursor-grab active:cursor-grabbing"
+            >
+              <button type="button" onclick="editPin(${i})" class="hover:underline">${name}</button>
+              <button type="button" onclick="removePin(${i})" class="text-[#9C8E82] hover:text-red-500 font-bold leading-none">×</button>
             </span>
             ${i < pins.length - 1 ? '<span class="text-xs theme-primary-text opacity-70">→</span>' : ''}
           `).join('')}
         </div>
       `;
+    }
+
+    function dropPin(targetIdx) {
+      if (dragPinIdx === null || dragPinIdx === targetIdx) return;
+      const c = getCities();
+      const pins = c[activeCityIdx].days[activeDayIdx].pins;
+      const [moved] = pins.splice(dragPinIdx, 1);
+      pins.splice(targetIdx, 0, moved);
+      dragPinIdx = null;
+      saveJson(STORAGE_KEYS.cities, c);
+      renderCityDetail();
+    }
+
+    function startPinLongPress(i) {
+      cancelPinLongPress();
+      pinLongPressTimer = setTimeout(() => {
+        const c = getCities();
+        const pins = c[activeCityIdx].days[activeDayIdx].pins;
+        const target = prompt(`'${pins[i]}'를 몇 번째 위치로 옮길까요? (1~${pins.length})`, String(i + 1));
+        const idx = Number(target) - 1;
+        if (!Number.isInteger(idx) || idx < 0 || idx >= pins.length || idx === i) return;
+        const [moved] = pins.splice(i, 1);
+        pins.splice(idx, 0, moved);
+        saveJson(STORAGE_KEYS.cities, c);
+        renderCityDetail();
+      }, 500);
+    }
+
+    function cancelPinLongPress() {
+      if (pinLongPressTimer) {
+        clearTimeout(pinLongPressTimer);
+        pinLongPressTimer = null;
+      }
+    }
+
+    function dropRow(targetIdx) {
+      const fromIdx = window._dragRowIdx;
+      if (fromIdx === undefined || fromIdx === null || fromIdx === targetIdx) return;
+      const c = getCities();
+      const rows = c[activeCityIdx].days[activeDayIdx].rows;
+      const [moved] = rows.splice(fromIdx, 1);
+      rows.splice(targetIdx, 0, moved);
+      window._dragRowIdx = null;
+      saveJson(STORAGE_KEYS.cities, c);
+      renderCityDetail();
+    }
+
+    function startRowLongPress(i) {
+      cancelRowLongPress();
+      rowLongPressTimer = setTimeout(() => {
+        const c = getCities();
+        const rows = c[activeCityIdx].days[activeDayIdx].rows;
+        const target = prompt(`'${rows[i].place}' 일정을 몇 번째로 옮길까요? (1~${rows.length})`, String(i + 1));
+        const idx = Number(target) - 1;
+        if (!Number.isInteger(idx) || idx < 0 || idx >= rows.length || idx === i) return;
+        const [moved] = rows.splice(i, 1);
+        rows.splice(idx, 0, moved);
+        saveJson(STORAGE_KEYS.cities, c);
+        renderCityDetail();
+      }, 500);
+    }
+
+    function cancelRowLongPress() {
+      if (rowLongPressTimer) {
+        clearTimeout(rowLongPressTimer);
+        rowLongPressTimer = null;
+      }
     }
 
     function renderCityDetail() {
@@ -1013,13 +1091,20 @@
               <span class="text-xs font-bold text-[#4D453F]">상세 일정 타임테이블 (${day.label})</span>
               <button type="button" onclick="addRow()" class="text-xs font-semibold theme-primary-text">+ 일정 추가</button>
             </div>
-            <div class="space-y-1.5">
+            <div class="space-y-1.5 select-none">
               ${day.rows.length ? day.rows.map((r, i) => `
-                <div class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2 text-sm">
+                <div
+                  draggable="true"
+                  ondragstart="window._dragRowIdx=${i}"
+                  ondragover="event.preventDefault()"
+                  ondrop="dropRow(${i})"
+                  ontouchstart="startRowLongPress(${i})"
+                  ontouchend="cancelRowLongPress()"
+                  ontouchmove="cancelRowLongPress()"
+                  class="flex items-center justify-between gap-2 rounded-xl bg-[#FAF6F0] px-3 py-2 text-sm cursor-grab active:cursor-grabbing"
+                >
                   <div class="min-w-0"><b>${r.time}</b> ${r.place} <span class="text-xs text-[#7A6F67]">${r.memo || ''}</span></div>
-                  <div class="flex items-center gap-1.5 shrink-0 text-xs">
-                    <button type="button" onclick="moveRow(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="px-1 rounded bg-white border border-[#E2D7CC] ${i === 0 ? 'opacity-30' : 'text-[#5C534C]'}">▲</button>
-                    <button type="button" onclick="moveRow(${i}, 1)" ${i === day.rows.length - 1 ? 'disabled' : ''} class="px-1 rounded bg-white border border-[#E2D7CC] ${i === day.rows.length - 1 ? 'opacity-30' : 'text-[#5C534C]'}">▼</button>
+                  <div class="flex items-center gap-2 shrink-0 text-xs">
                     <button type="button" onclick="editRow(${i})" class="text-[#5C534C] underline">수정</button>
                     <button type="button" onclick="removeRow(${i})" class="text-red-500">삭제</button>
                   </div>
@@ -1059,11 +1144,6 @@
       const next = prompt('동선 핀 이름 수정:', pins[i]); if (next === null || !next.trim()) return;
       pins[i] = next.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
     }
-    function movePin(i, delta) {
-      const c = getCities(); const pins = c[activeCityIdx].days[activeDayIdx].pins; const target = i + delta;
-      if (target < 0 || target >= pins.length) return;
-      [pins[i], pins[target]] = [pins[target], pins[i]]; saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
-    }
     function removePin(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].pins.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function addRow() {
       const time = prompt('시간 (예: 10:30):'); if (!time || !time.trim()) return;
@@ -1077,11 +1157,6 @@
       const place = prompt('장소/활동 수정:', r.place); if (place === null) return;
       const memo = prompt('메모 수정:', r.memo || ''); if (memo === null) return;
       r.time = time.trim() || r.time; r.place = place.trim() || r.place; r.memo = memo.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
-    }
-    function moveRow(i, delta) {
-      const c = getCities(); const rows = c[activeCityIdx].days[activeDayIdx].rows; const target = i + delta;
-      if (target < 0 || target >= rows.length) return;
-      [rows[i], rows[target]] = [rows[target], rows[i]]; saveJson(STORAGE_KEYS.cities, c); renderCityDetail();
     }
     function removeRow(i) { const c = getCities(); c[activeCityIdx].days[activeDayIdx].rows.splice(i, 1); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
     function editDayNote() { const c = getCities(); const d = c[activeCityIdx].days[activeDayIdx]; const next = prompt(`${d.label} 메모 수정:`, d.note || ''); if (next === null) return; d.note = next.trim(); saveJson(STORAGE_KEYS.cities, c); renderCityDetail(); }
