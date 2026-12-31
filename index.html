@@ -338,11 +338,11 @@
     </main>
   </div>
 
-  <!-- Firebase SDK (11.9.1 통합: Firestore + App Check + AI Logic) -->
+  <!-- Firebase SDK (11.9.1 통합: Firestore + App Check Enterprise + AI Logic) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
-    import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app-check.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app-check.js";
     import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-ai.js";
 
     const firebaseConfig = {
@@ -355,11 +355,11 @@
       measurementId: "G-0B4R7BC34Z"
     };
 
-    const RECAPTCHA_SITE_KEY = "6LedtFQuAAAAAKMT1jj_A18CrLuOb1I4adR-YOdj";
+    const RECAPTCHA_SITE_KEY = "6Lcet1QuAAAAAKnQNpE7BFw_c6yBUehwKqCzwrRb";
 
     const app = initializeApp(firebaseConfig);
     initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
+      provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),
       isTokenAutoRefreshEnabled: true
     });
 
